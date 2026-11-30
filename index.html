@@ -59,8 +59,8 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.05;margin:0 0 6px;font-weight:
 .demo b{background:var(--demo);color:#4D4D4D;border-radius:999px;padding:4px 14px;font-weight:700}
 .card{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 /* Filter wie Demo */
-.filters{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px 16px}
-.filters.short{grid-template-columns:repeat(3,minmax(0,1fr))}
+.filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr);gap:12px 16px}
+.filters.short{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:1100px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.filters,.filters.short{grid-template-columns:minmax(0,1fr)}}
 .filters label,.course label{display:block;font-size:13px;font-weight:700;color:var(--pine-ink);margin-bottom:5px}
@@ -252,13 +252,12 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
 
   <section class="card" aria-label="Filter">
    <div class="course">
-    <div><label for="fCourse">Schulung</label><select id="fCourse"></select></div>
+    <div><label for="fCourse">Bearbeitete Lektionen</label><select id="fCourse"></select></div>
     <p class="cmeta" id="cMeta"></p>
    </div>
    <div class="filters">
+    <div><label for="fName">Name</label><input id="fName" type="search" placeholder="Name filtern" autocomplete="off"></div>
     <div><label for="fKpf">KPF</label><select id="fKpf"></select></div>
-    <div><label for="fVn">Vorname</label><input id="fVn" type="search" placeholder="Vorname filtern" autocomplete="off"></div>
-    <div><label for="fNn">Nachname</label><input id="fNn" type="search" placeholder="Nachname filtern" autocomplete="off"></div>
     <div class="only-f"><label for="fSort">Sortierung</label><select id="fSort"><option value="dring">Dringlichkeit (Standard)</option><option value="name">Name (A–Z)</option><option value="prog">Fortschritt (wenig zuerst)</option><option value="akt">Letzte Aktivität (älteste zuerst)</option></select></div>
    </div>
    <div class="chiprow only-f">
@@ -303,7 +302,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
   <section id="v-export" class="view" hidden>
    <div class="card">
     <h3>Fortschritt als Tabelle exportieren</h3>
-    <p class="sub">Der Export enthält alle Personen deiner Auswahl oben (Schulung, KPF, Vor- und Nachname), eine Zeile pro Person, Trennzeichen Semikolon für Excel.</p>
+    <p class="sub">Der Export enthält alle Personen deiner Auswahl oben (Lektionen, Name und KPF), eine Zeile pro Person, Trennzeichen Semikolon für Excel.</p>
     <div class="opts">
      <label><input type="checkbox" id="eP" checked>Punkte je Kapitel</label>
      <label><input type="checkbox" id="eV" checked>Versuche je Kapitel</label>
@@ -378,11 +377,11 @@ COURSES.forEach((C,ci)=>{
 });
 let C=COURSES[0];
 try{const s=localStorage.getItem("stb-schulung");if(s&&CM[s])C=CM[s]}catch(e){}
-const F={kpf:"all",vn:"",nn:"",sort:"dring",amp:"all"};
+const F={kpf:"all",name:"",sort:"dring",amp:"all"};
 let view="fortschritt";
 const inK=x=>F.kpf==="all"||x.kpf===F.kpf;
 const has=(v,q)=>!q.trim()||v.toLowerCase().includes(q.trim().toLowerCase());
-const scope=()=>C.X.filter(x=>inK(x)&&has(x.vn,F.vn)&&has(x.nn,F.nn));
+const scope=()=>C.X.filter(x=>inK(x)&&has(x.name,F.name));
 const base=scope;
 const SORT={dring:(a,b)=>b.urg-a.urg,name:(a,b)=>a.nn.localeCompare(b.nn,"de"),prog:(a,b)=>a.p/a.n-b.p/b.n||b.urg-a.urg,akt:(a,b)=>(b.d??1e4)-(a.d??1e4)};
 const vers=n=>`${n} ${n>1?"Versuche":"Versuch"}`;
@@ -436,7 +435,7 @@ function renderA(){
  $("#aAll").innerHTML=COURSES.map(k=>{const G=k.X.filter(inK);return G.length?seg(k.title+(k.example?" (Beispiel)":""),`${k.ch.length} Kapitel · für ${roleTxt(k)}`,G,k.id):""}).join("");
  if(!n){$("#aTitle").textContent="Keine Personen für diese Auswahl";["#aLead","#aTiles","#aKpf","#aRolle","#aFun","#aDiff","#aHard"].forEach(s=>$(s).innerHTML="");return}
  $("#aTitle").textContent=`${c.g} von ${n} haben „${C.title}“ abgeschlossen, ${c.r} ${c.r===1?"braucht":"brauchen"} einen Anstoß`;
- $("#aLead").textContent=`Auswahl: ${F.kpf==="all"?"alle deine KPFs":KM[F.kpf].name}, ${roleTxt(C)}${F.vn.trim()||F.nn.trim()?", gefiltert nach Namen":""}.`;
+ $("#aLead").textContent=`Auswahl: ${F.kpf==="all"?"alle deine KPFs":KM[F.kpf].name}, ${roleTxt(C)}${F.name.trim()?", gefiltert nach Namen":""}.`;
  const passed=S.flatMap(x=>x.ch.filter(o=>o.st==="pass")),avgA=passed.length?passed.reduce((a,o)=>a+o.att,0)/passed.length:0,avgS=passed.length?passed.reduce((a,o)=>a+o.score,0)/passed.length:0,recent=S.filter(x=>x.p===x.n&&x.d<=7).length;
  $("#aTiles").innerHTML=`<div class="tile hero"><div class="l">Abgeschlossen</div><div class="v">${Math.round(c.g/n*100)} %</div><div class="d">${recent?`+${recent} in den letzten 7 Tagen`:"keine neuen Abschlüsse in den letzten 7 Tagen"}</div></div>
  <div class="tile"><div class="l">In Bearbeitung</div><div class="v">${c.o} <small>${c.o===1?"Person":"Personen"}</small></div></div>
@@ -535,8 +534,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#mScrim").hidden)closeM();else if(!$("#dScrim").hidden)closeD()}});
 $("#fCourse").onchange=e=>setCourse(e.target.value);
 $("#fKpf").onchange=e=>{F.kpf=e.target.value;render()};
-$("#fVn").oninput=e=>{F.vn=e.target.value;render()};
-$("#fNn").oninput=e=>{F.nn=e.target.value;render()};
+$("#fName").oninput=e=>{F.name=e.target.value;render()};
 $("#fSort").onchange=e=>{F.sort=e.target.value;renderF()};
 ["#eP","#eV","#eD"].forEach(s=>$(s).onchange=renderE);
 $("#eCopy").onclick=()=>copy(csv(scope().sort(SORT.name),eOpt()),"CSV kopiert. In Excel einfügen.");
