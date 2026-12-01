@@ -215,8 +215,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
  .grid tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;padding:14px;margin-bottom:10px;border-radius:14px;background:var(--card)}
  .grid tr.r{background:var(--r-bg)}.grid tr.o{background:var(--o-bg)}.grid tr.g{background:var(--g-bg)}
  .grid td{border:0;padding:0!important;background:transparent!important}
- .grid td.c-name{position:static;grid-column:1/5;min-width:0}
- .grid td.c-role{grid-column:5/7;text-align:right}
+ .grid td.c-name{position:static;grid-column:1/-1;min-width:0}
  .grid td.kpf{grid-column:1/-1;color:var(--ink2);margin-top:-6px}
  .grid td.c-prog,.grid td.c-st,.grid td.c-akt,.grid td.c-act{grid-column:span 3;align-self:center}
  .grid td.c-st,.grid td.c-act{text-align:right!important}.grid td.c-st .st{text-align:left}
@@ -237,8 +236,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
   <nav class="nav" aria-label="Bereiche">
    <a href="#uebersicht" data-v="uebersicht"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Gesamtübersicht</a>
    <a href="#fortschritt" data-v="fortschritt"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Fortschritt</a>
-   <a href="#auswertung" data-v="auswertung"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Kumulative Auswertung</a>
-   <a href="#export" data-v="export"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Export</a>
   </nav>
   <div class="sfoot">
    <div style="font-size:12px">Aktuelle Ansicht</div>
@@ -292,7 +289,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
   <section id="v-fortschritt" class="view">
    <div class="card tablecard"><div class="scroll"><table class="grid">
     <thead>
-     <tr><th rowspan="2" class="c-name">Name</th><th rowspan="2">Rolle</th><th rowspan="2">KPF</th><th colspan="6" class="grp" id="grp">Kapitel-Quiz</th><th rowspan="2">Fortschritt</th><th rowspan="2">Status</th><th rowspan="2">Letzte Aktivität</th><th rowspan="2" class="c-act">Aktionen</th></tr>
+     <tr><th rowspan="2" class="c-name">Name</th><th rowspan="2">KPF</th><th colspan="6" class="grp" id="grp">Kapitel-Quiz</th><th rowspan="2">Fortschritt</th><th rowspan="2">Status</th><th rowspan="2">Letzte Aktivität</th><th rowspan="2" class="c-act">Details</th></tr>
      <tr id="khead"></tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -300,33 +297,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
    <p class="note" id="count"></p>
   </section>
 
-  <section id="v-auswertung" class="view" hidden>
-   <h2 class="v-title" id="aTitle"></h2>
-   <p class="lead" id="aLead"></p>
-   <div class="tiles" id="aTiles"></div>
-   <div class="two" id="aTwo">
-    <div class="card"><h3>Stand je KPF</h3><p class="sub">Anzahl Personen nach Ampelstatus</p><div class="keys"><span><i class="g"></i>Abgeschlossen</span><span><i class="o"></i>In Bearbeitung</span><span><i class="r"></i>Nicht begonnen oder inaktiv</span></div><div id="aKpf"></div></div>
-    <div class="card" id="aRolleCard"><h3>Stand je Rolle</h3><p class="sub">Gleiche Ampel, nach Rolle getrennt</p><div class="keys"><span><i class="g"></i>Abgeschlossen</span><span><i class="o"></i>In Bearbeitung</span><span><i class="r"></i>Nicht begonnen oder inaktiv</span></div><div id="aRolle"></div></div>
-   </div>
-   <div class="card"><h3>Wie weit alle gekommen sind</h3><p class="sub">Personen, die das Quiz des Kapitels bestanden haben</p><div class="fun" id="aFun"></div></div>
-   <div class="card"><h3>Welche Quizze schwerfallen</h3><p class="sub" id="aHard"></p><div class="scroll"><table class="diff"><thead><tr><th>Kapitel</th><th class="n">Bestanden</th><th class="n">Im 1. Versuch</th><th class="n">Ø Versuche bis Bestehen</th><th class="n">Ø Punkte</th><th class="n">Hängen gerade fest</th></tr></thead><tbody id="aDiff"></tbody></table></div></div>
-   <div class="card"><h3>Alle Schulungen im Vergleich</h3><p class="sub">Für deine KPF-Auswahl, jeweils mit der Zielgruppe der Schulung. Ein Klick auf den Namen wechselt die Schulung.</p><div class="keys"><span><i class="g"></i>Abgeschlossen</span><span><i class="o"></i>In Bearbeitung</span><span><i class="r"></i>Nicht begonnen oder inaktiv</span></div><div id="aAll"></div></div>
-  </section>
 
-  <section id="v-export" class="view" hidden>
-   <div class="card">
-    <h3>Fortschritt als Tabelle exportieren</h3>
-    <p class="sub">Der Export enthält alle Personen deiner Auswahl oben (Lektionen, Name und KPF), eine Zeile pro Person, Trennzeichen Semikolon für Excel.</p>
-    <div class="opts">
-     <label><input type="checkbox" id="eP" checked>Punkte je Kapitel</label>
-     <label><input type="checkbox" id="eV" checked>Versuche je Kapitel</label>
-     <label><input type="checkbox" id="eD" checked>Daten (Kursbeginn, letzte Aktivität, Abschluss)</label>
-    </div>
-    <pre id="ePre"></pre>
-    <div class="dacts"><button type="button" class="pbtn" id="eCopy"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>CSV kopieren</button><span class="note" id="eInfo" style="align-self:center;margin:0"></span></div>
-    <p class="note">Im CHANCENcampus lädt dieser Button die Datei direkt herunter. Im Prototyp kopierst du den Inhalt und fügst ihn in Excel ein.</p>
-   </div>
-  </section>
 
   
  </main>
@@ -418,7 +389,7 @@ function applyCourse(){
 
  $("#grp").colSpan=N;
  $("#khead").innerHTML=C.ch.map((t,c)=>`<th class="k" tabindex="0" data-tt="Kapitel ${c+1}" data-tip="${esc(t)}">${c+1}</th>`).join("");
- $(".grid").style.minWidth=(736+N*44)+"px";
+ $(".grid").style.minWidth=(650+N*44)+"px";
  $("#legScore1").textContent=`${C.q}/${C.q}`;$("#legScore2").textContent=`${need(C)-1}/${C.q}`;
 }
 
@@ -429,55 +400,16 @@ function renderF(){
  const L=B.filter(x=>F.amp==="all"||x.st.k===F.amp).sort(SORT[F.sort]);
  $("#rows").innerHTML=L.length?L.map(x=>`<tr class="${x.st.k}">
   <td class="c-name"><button type="button" class="name" data-open="${x.id}">${esc(x.name)}</button></td>
-  <td class="c-role"><span class="role" title="${ROLE[x.rolle]}">${x.rolle}</span></td>
   <td class="kpf">${esc(KM[x.kpf].name)}</td>
   ${x.ch.map((_,c)=>`<td class="k t">${tok(x,c)}</td>`).join("")}
   <td class="t c-prog"><span class="prog">${x.p}/${N}<span class="meter" aria-hidden="true"><i style="width:${x.p/N*100}%"></i></span></span></td>
   <td class="t c-st">${stCell(x)}</td>
   <td class="t c-akt" style="white-space:nowrap"><span class="mlbl">Letzte Aktivität: </span>${rel(x.d)}</td>
-  <td class="c-act"><button type="button" class="ibtn" data-open="${x.id}" aria-label="Details zu ${esc(x.name)}" data-tt="Details" data-tip="Kapitel, Punkte und Versuche">${ic(I.chart)}</button><button type="button" class="ibtn" data-remind="${x.id}" aria-label="Erinnerung an ${esc(x.name)}" ${x.p===N?"disabled":`data-tt="Erinnern" data-tip="Nachricht an ${esc(x.vn)} vorbereiten"`}>${ic(I.bell)}</button></td></tr>`).join("")
- :`<tr><td colspan="${N+7}" class="empty">Keine Personen für diese Auswahl.</td></tr>`;
+  <td class="c-act"><button type="button" class="ibtn" data-open="${x.id}" aria-label="Details zu ${esc(x.name)}" data-tt="Details" data-tip="Kapitel, Punkte und Versuche">${ic(I.chart)}</button></td></tr>`).join("")
+ :`<tr><td colspan="${N+6}" class="empty">Keine Personen für diese Auswahl.</td></tr>`;
  
  $("#count").textContent=`${L.length} von ${B.length} Personen angezeigt · Schulung „${C.title}“ · Stand: heute, ${new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`;
 }
-
-const seg=(lbl,sub,G,sw)=>{const n=G.length,c={g:0,o:0,r:0};G.forEach(x=>c[x.st.k]++);const nm={g:"Abgeschlossen",o:"In Bearbeitung",r:"Nicht begonnen oder inaktiv"};
- const head=sw?`<button type="button" class="lnk" data-switch="${sw}" aria-current="${sw===C.id}">${esc(lbl)}</button>`:esc(lbl);
- return `<div class="segrow"><div class="seglbl">${head}${sub?`<small>${esc(sub)}</small>`:""}</div><div class="seg" role="img" aria-label="${esc(lbl)}: ${c.g} abgeschlossen, ${c.o} in Bearbeitung, ${c.r} nicht begonnen oder inaktiv">${["g","o","r"].filter(k=>c[k]).map(k=>`<span class="b ${k}" style="flex-grow:${c[k]}" tabindex="0" data-tt="${nm[k]}" data-tip="${c[k]} von ${n} · ${Math.round(c[k]/n*100)} %">${c[k]}</span>`).join("")}</div><div class="segn">${n}</div></div>`};
-function renderA(){
- const S=scope(),n=S.length,c={g:0,o:0,r:0};S.forEach(x=>c[x.st.k]++);
- $("#aAll").innerHTML=COURSES.map(k=>{const G=k.X.filter(inK);return G.length?seg(k.title+(k.example?" (Beispiel)":""),`${k.ch.length} Kapitel · für ${roleTxt(k)}`,G,k.id):""}).join("");
- if(!n){$("#aTitle").textContent="Keine Personen für diese Auswahl";["#aLead","#aTiles","#aKpf","#aRolle","#aFun","#aDiff","#aHard"].forEach(s=>$(s).innerHTML="");return}
- $("#aTitle").textContent=`${c.g} von ${n} haben „${C.title}“ abgeschlossen, ${c.r} ${c.r===1?"braucht":"brauchen"} einen Anstoß`;
- $("#aLead").textContent=`Auswahl: ${F.kpf==="all"?"alle deine KPFs":KM[F.kpf].name}, ${roleTxt(C)}${F.name.trim()?", gefiltert nach Namen":""}.`;
- const passed=S.flatMap(x=>x.ch.filter(o=>o.st==="pass")),avgA=passed.length?passed.reduce((a,o)=>a+o.att,0)/passed.length:0,avgS=passed.length?passed.reduce((a,o)=>a+o.score,0)/passed.length:0,recent=S.filter(x=>x.p===x.n&&x.d<=7).length;
- $("#aTiles").innerHTML=`<div class="tile hero"><div class="l">Abgeschlossen</div><div class="v">${Math.round(c.g/n*100)} %</div><div class="d">${recent?`+${recent} in den letzten 7 Tagen`:"keine neuen Abschlüsse in den letzten 7 Tagen"}</div></div>
- <div class="tile"><div class="l">In Bearbeitung</div><div class="v">${c.o} <small>${c.o===1?"Person":"Personen"}</small></div></div>
- <div class="tile"><div class="l">Ø Versuche bis zum Bestehen</div><div class="v">${passed.length?dec(avgA):"–"}</div></div>
- <div class="tile"><div class="l">Ø Punkte im besten Versuch</div><div class="v">${passed.length?dec(avgS):"–"} <small>von ${C.q}</small></div></div>`;
- $("#aKpf").innerHTML=KPF.filter(k=>S.some(x=>x.kpf===k.id)).map(k=>seg(k.name,k.schule,S.filter(x=>x.kpf===k.id))).join("");
- const roles=["SchuKo","LeKo"].filter(r=>S.some(x=>x.rolle===r));
- $("#aRolleCard").hidden=roles.length<2;$("#aTwo").style.gridTemplateColumns=roles.length<2?"minmax(0,1fr)":"";
- $("#aRolle").innerHTML=roles.map(r=>seg(r+"s",ROLE[r],S.filter(x=>x.rolle===r))).join("");
- const st=C.ch.map((t,i)=>{const pp=S.map(x=>x.ch[i]).filter(o=>o.st==="pass");return{t,i,n:pp.length,first:pp.filter(o=>o.att===1).length,att:pp.length?pp.reduce((a,o)=>a+o.att,0)/pp.length:0,sc:pp.length?pp.reduce((a,o)=>a+o.score,0)/pp.length:0,stuck:S.filter(x=>x.ch[i].st==="fail").length}});
- $("#aFun").innerHTML=st.map(s=>`<div class="lb"><b>${s.i+1}</b>${esc(s.t)}</div><div class="tr"><span class="fill" style="width:calc((100% - 92px) * ${s.n/n})" tabindex="0" data-tt="Kapitel ${s.i+1}: ${esc(s.t)}" data-tip="${s.n} von ${n} bestanden · ${Math.round(s.n/n*100)} %"></span><span class="val">${s.n} von ${n}</span></div>`).join("");
- const cand=st.filter(s=>s.n>=2),hard=cand.length?cand.reduce((a,b)=>b.att>a.att?b:a):null,isHard=hard&&hard.att>1.2;
- $("#aHard").textContent=isHard?`Im Quiz zu Kapitel ${hard.i+1} „${hard.t}“ brauchen die meisten mehr als einen Anlauf: im Schnitt ${dec(hard.att)} Versuche, nur ${Math.round(hard.first/hard.n*100)} % bestehen im ersten Versuch. Ein Hinweis für die Überarbeitung von Input oder Fragen.`:"Bisher fällt kein Quiz deutlich aus der Reihe. Die meisten bestehen im ersten Versuch.";
- $("#aDiff").innerHTML=st.map(s=>{const h=isHard&&s.i===hard.i;return `<tr class="${h?"hard":""}"><td><b>${s.i+1}</b> ${esc(s.t)}${h?`<span class="flag">meiste Versuche</span>`:""}</td><td class="n">${s.n}</td><td class="n">${s.n?Math.round(s.first/s.n*100)+" %":"–"}</td><td class="n">${s.n?dec(s.att):"–"}</td><td class="n">${s.n?dec(s.sc):"–"}</td><td class="n">${s.stuck}</td></tr>`}).join("");
- requestAnimationFrame(fitSeg);
-}
-function fitSeg(){$$(".seg .b").forEach(b=>{b.classList.remove("nolbl");if(b.scrollWidth>b.clientWidth+1||b.clientWidth<22)b.classList.add("nolbl")})}
-const ro=new ResizeObserver(()=>{if(view==="auswertung")fitSeg()});ro.observe($("#main"));
-
-function csv(L,o){
- const h=["Schulung","Nachname","Vorname","Rolle","KPF","Schule","Status","Kapitel bestanden"];
- if(o.p)C.ch.forEach((_,c)=>h.push(`K${c+1} Punkte`));if(o.v)C.ch.forEach((_,c)=>h.push(`K${c+1} Versuche`));if(o.d)h.push("Kurs begonnen","Letzte Aktivität","Abgeschlossen am");
- const q=v=>/[;"\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v);
- return [h,...L.map(x=>{const r=[C.title,x.nn,x.vn,ROLE[x.rolle],KM[x.kpf].name,KM[x.kpf].schule,x.st.l+(x.st.s?" "+x.st.s:""),`${x.p} von ${x.n}`];
-  if(o.p)x.ch.forEach(c=>r.push(c.st==="pass"||c.st==="fail"?c.score:""));if(o.v)x.ch.forEach(c=>r.push(c.att||""));
-  if(o.d)r.push(x.start==null?"":fmt(x.start),x.d==null?"":fmt(x.d),x.p===x.n?fmt(x.d):"");return r})].map(r=>r.map(q).join(";")).join("\n")}
-const eOpt=()=>({p:$("#eP").checked,v:$("#eV").checked,d:$("#eD").checked});
-function renderE(){const S=scope().sort(SORT.name),t=csv(S,eOpt()),lines=t.split("\n");$("#ePre").textContent=lines.slice(0,9).join("\n")+(lines.length>9?`\n… ${lines.length-9} weitere Zeilen`:"");$("#eInfo").textContent=`${S.length} Personen, ${lines[0].split(";").length} Spalten`}
 
 const OV=PEOPLE.map((p,i)=>{const items=COURSES.map(c=>({c,y:c.X.find(z=>z.id===i)})),as=items.filter(o=>o.y),done=as.filter(o=>o.y.st.k==="g").length;
  const k=done===as.length?"g":as.some(o=>o.y.st.k==="r")?"r":"o",ds=as.map(o=>o.y.d).filter(d=>d!=null),last=ds.length?Math.min(...ds):null;
@@ -491,29 +423,29 @@ function renderO(){
  const lab={all:"Alle",r:"Rot",o:"Orange",g:"Grün"};
  $("#chips").innerHTML=["all","r","o","g"].map(k=>`<button type="button" class="chip ${k}" data-oamp="${k}" aria-pressed="${F.oamp===k}">${lab[k]} (${cnt[k]})</button>`).join("");
  const L=B.filter(x=>F.oamp==="all"||x.k===F.oamp).sort(OSORT[F.sort]),N=COURSES.length;
- $("#oTable").style.minWidth=(470+N*170)+"px";
- $("#oHead").innerHTML=`<tr><th class="c-name">Name</th><th>Rolle</th><th>KPF</th>${COURSES.map(c=>`<th class="oc">${esc(c.title)}${c.example?`<br><span style="font-weight:500">(Beispiel)</span>`:""}</th>`).join("")}<th>Status</th><th class="c-act">Details</th></tr>`;
+ $("#oTable").style.minWidth=(390+N*170)+"px";
+ $("#oHead").innerHTML=`<tr><th class="c-name">Name</th><th>KPF</th>${COURSES.map(c=>`<th class="oc">${esc(c.title)}${c.example?`<br><span style="font-weight:500">(Beispiel)</span>`:""}</th>`).join("")}<th>Status</th><th class="c-act">Aktionen</th></tr>`;
  const OST={g:["Alles erledigt"],o:["In Bearbeitung"],r:["Offene Lektionen"]};
  $("#oRows").innerHTML=L.length?L.map(x=>{const miss=x.as.filter(o=>o.y.st.k!=="g").map(o=>o.c.title);return `<tr>
   <td class="c-name"><button type="button" class="name" data-ov="${x.id}">${esc(x.name)}</button></td>
-  <td class="c-role"><span class="role" title="${ROLE[x.rolle]}">${x.rolle}</span></td>
   <td class="kpf">${esc(KM[x.kpf].name)}</td>
   ${x.items.map(o=>`<td class="oc"><span class="ocl">${esc(o.c.title)}:</span>${ocell(x,o)}</td>`).join("")}
   <td class="c-st"><span class="st ${x.k}">${ic(SI[x.k])}<span>${OST[x.k][0]}<small>${miss.length?`${miss.length} von ${x.as.length} fehlen`:`${x.as.length} von ${x.as.length} fertig`}</small></span></span></td>
-  <td class="c-act"><button type="button" class="ibtn" data-ov="${x.id}" aria-label="Gesamtübersicht für ${esc(x.name)}" data-tt="Gesamtübersicht" data-tip="Alle Lektionen von ${esc(x.vn)}">${ic(I.chart)}</button></td></tr>`}).join("")
- :`<tr><td colspan="${N+5}" class="empty">Keine Personen für diese Auswahl.</td></tr>`;
+  <td class="c-act"><button type="button" class="ibtn" data-ov="${x.id}" aria-label="Gesamtübersicht für ${esc(x.name)}" data-tt="Gesamtübersicht" data-tip="Alle Lektionen von ${esc(x.vn)}">${ic(I.chart)}</button><button type="button" class="ibtn" data-oremind="${x.id}" aria-label="Erinnerung an ${esc(x.name)}" ${x.k==="g"?"disabled":`data-tt="Erinnern" data-tip="Nachricht zu ${miss.length} offenen Lektionen vorbereiten"`}>${ic(I.bell)}</button></td></tr>`}).join("")
+ :`<tr><td colspan="${N+4}" class="empty">Keine Personen für diese Auswahl.</td></tr>`;
  $("#oCount").textContent=`${L.length} von ${B.length} Personen angezeigt · ${N} Lektionen · Ein Klick auf ein Feld öffnet die Details dieser Lektion.`;
 }
 function openO(id){
  const x=OV[id],k=KM[x.kpf];if($("#dScrim").hidden)lastFocus=document.activeElement;
  $("#drawer").innerHTML=`<button type="button" class="xbtn" id="dClose" aria-label="Schließen">${ic(I.x)}</button>
-  <div class="d-meta">${ROLE[x.rolle]} · ${esc(k.name)} · ${esc(k.schule)}</div><h2 id="dName">${esc(x.name)}</h2>
+  <div class="d-meta">${esc(k.name)} · ${esc(k.schule)}</div><h2 id="dName">${esc(x.name)}</h2>
   <span class="badge ${x.k}">${ic(SI[x.k])}${x.done} von ${x.as.length} Lektionen abgeschlossen</span>
   <h3 style="margin:24px 0 0;font-size:16px">Alle Lektionen</h3>
-  <ul class="others">${x.items.map(({c,y})=>`<li><div><div class="t">${esc(c.title)}${c.example?" (Beispiel)":""}</div><div style="font-size:13px;color:var(--ink2)">${y?(y.st.k==="g"?`${y.n} von ${y.n} Kapiteln · abgeschlossen am ${fmt(y.d)}`:`${y.p} von ${y.n} Kapiteln · ${y.d==null?"noch keine Aktivität":"letzte Aktivität "+rel(y.d)}`):`Für ${ROLE[x.rolle]} nicht vorgesehen`}</div></div>${y?`<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${y.st.k}">${ic(SI[y.st.k])}${esc(y.st.l)}</span><button type="button" class="obtn" data-switch="${c.id}" data-person="${x.id}">Details</button></span>`:""}</li>`).join("")}</ul>`;
+  <ul class="others">${x.items.map(({c,y})=>`<li><div><div class="t">${esc(c.title)}${c.example?" (Beispiel)":""}</div><div style="font-size:13px;color:var(--ink2)">${y?(y.st.k==="g"?`${y.n} von ${y.n} Kapiteln · abgeschlossen am ${fmt(y.d)}`:`${y.p} von ${y.n} Kapiteln · ${y.d==null?"noch keine Aktivität":"letzte Aktivität "+rel(y.d)}`):`Für diese Rolle nicht vorgesehen`}</div></div>${y?`<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${y.st.k}">${ic(SI[y.st.k])}${esc(y.st.l)}</span><button type="button" class="obtn" data-switch="${c.id}" data-person="${x.id}">Details</button></span>`:""}</li>`).join("")}</ul>
+  <div class="dacts">${x.k!=="g"?`<button type="button" class="pbtn" data-oremind="${x.id}">${ic(I.bell)}Erinnerung zu offenen Lektionen</button>`:""}</div>`;
  $("#dScrim").hidden=false;$("#dClose").focus();$("#dClose").onclick=closeD;
 }
-function render(){if(view==="uebersicht")renderO();else if(view==="fortschritt")renderF();else if(view==="auswertung")renderA();else renderE()}
+function render(){if(view==="uebersicht")renderO();else renderF()}
 function setCourse(id){if(!CM[id])return;C=CM[id];try{localStorage.setItem("stb-schulung",id)}catch(e){}applyCourse();render()}
 
 // Detailansicht
@@ -526,13 +458,13 @@ function openD(id){
   return `<li><span class="num ${o.st}">${o.st==="lock"?ic(I.lock):c+1}</span><div><div class="t">${esc(C.ch[c])}</div><div class="m">${m}</div></div>${dots}</li>`};
  const others=COURSES.filter(c=>c!==C).map(c=>({c,y:c.X.find(z=>z.id===x.id)})).filter(o=>o.y);
  $("#drawer").innerHTML=`<button type="button" class="xbtn" id="dClose" aria-label="Schließen">${ic(I.x)}</button>
-  <div class="d-meta">${ROLE[x.rolle]} · ${esc(k.name)} · ${esc(k.schule)}</div><h2 id="dName">${esc(x.name)}</h2>
+  <div class="d-meta">${esc(k.name)} · ${esc(k.schule)}</div><h2 id="dName">${esc(x.name)}</h2>
   <div class="d-meta" style="margin-bottom:10px">Schulung: <b>${esc(C.title)}</b></div>
   <span class="badge ${x.st.k}">${ic(SI[x.st.k])}${esc(x.st.l)}${x.st.s?" "+esc(x.st.s):""}</span>
   <div class="facts"><div>Fortschritt<b>${x.p} von ${x.n} Kapiteln</b></div><div>Ø Punkte (bestandene Quizze)<b>${passed.length?dec(passed.reduce((a,o)=>a+o.score,0)/passed.length)+" von "+C.q:"–"}</b></div><div>Kurs begonnen<b>${x.start==null?"–":fmt(x.start)}</b></div><div>Letzte Aktivität<b>${rel(x.d)}</b></div></div>
   <h3 style="margin:0;font-size:16px">Kapitel und Quizze</h3><p class="note" style="margin:2px 0 0">Punkte aus dem besten Versuch, bestanden ab ${need(C)} von ${C.q}.</p>
   <ol class="chl">${x.ch.map(row).join("")}</ol>
-  <div class="dacts">${x.p===x.n?`<button type="button" class="pbtn" id="dCert">${ic(I.doc)}Teilnahmebestätigung ansehen</button>`:`<button type="button" class="pbtn" data-remind="${x.id}">${ic(I.bell)}Erinnerung senden</button>`}</div><div id="dCertBox"></div>
+  <div class="dacts">${x.p===x.n?`<button type="button" class="pbtn" id="dCert">${ic(I.doc)}Teilnahmebestätigung ansehen</button>`:""}</div><div id="dCertBox"></div>
   ${others.length?`<h3 style="margin:26px 0 0;font-size:16px">Weitere Schulungen</h3><ul class="others">${others.map(({c,y})=>`<li><div><button type="button" class="lnk" data-switch="${c.id}" data-person="${x.id}">${esc(c.title)}${c.example?" (Beispiel)":""}</button><div class="m" style="font-size:13px;color:var(--ink2)">${y.p} von ${y.n} Kapiteln</div></div><span class="badge ${y.st.k}">${ic(SI[y.st.k])}${esc(y.st.l)}</span></li>`).join("")}</ul>`:""}`;
  $("#dScrim").hidden=false;$("#dClose").focus();
  $("#dClose").onclick=closeD;
@@ -541,16 +473,16 @@ function openD(id){
 function closeD(){$("#dScrim").hidden=true;if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
 
 // Erinnerung
-function openM(ids){
- const L=ids.map(i=>C.X.find(z=>z.id===i)),one=L.length===1,x=L[0],t=`„${C.title}“`;let msg;
- if(one&&x.d==null)msg=`Hallo ${x.vn},\n\nder Selbstlernkurs ${t} wartet im CHANCENcampus auf dich. Er dauert etwa ${C.min} Minuten, und du kannst ihn jederzeit in Etappen machen.\n\nDu findest ihn unter „Schulungen“. Wenn etwas hakt, melde dich gern bei mir.\n\nViele Grüße\nLena`;
- else if(one)msg=`Hallo ${x.vn},\n\n${x.p?`im Selbstlernkurs ${t} hast du schon ${x.p} von ${x.n} Kapiteln geschafft, super!`:`du hast den Selbstlernkurs ${t} schon begonnen, super!`} Als Nächstes ist Kapitel ${x.p+1} „${C.ch[x.p]}“ dran. Magst du in den nächsten Tagen weitermachen?\n\nWenn etwas hakt, melde dich gern bei mir.\n\nViele Grüße\nLena`;
- else msg=`Hallo zusammen,\n\nim CHANCENcampus wartet der Selbstlernkurs ${t} auf euch. Er dauert etwa ${C.min} Minuten, und ihr könnt ihn jederzeit in Etappen machen. Wer schon angefangen hat: Ihr macht einfach dort weiter, wo ihr aufgehört habt.\n\nIhr findet ihn unter „Schulungen“. Wenn etwas hakt, meldet euch gern bei mir.\n\nViele Grüße\nLena`;
+function openM(id){
+ const x=OV[id],open=x.as.filter(o=>o.y.st.k!=="g"),done=x.as.filter(o=>o.y.st.k==="g");
+ const line=({c,y})=>y.d==null?`• ${c.title}: noch nicht begonnen (ca. ${c.min} Minuten)`:`• ${c.title}: ${y.p} von ${y.n} Kapiteln geschafft, als Nächstes Kapitel ${y.p+1} „${c.ch[y.p]}“`;
+ const msg=`Hallo ${x.vn},\n\n${done.length?`danke, dass du ${done.map(o=>`„${o.c.title}“`).join(" und ")} schon abgeschlossen hast! Im`:"im"} CHANCENcampus ${open.length===1?"ist für dich noch eine Lektion offen":`sind für dich noch ${open.length} Lektionen offen`}:\n\n${open.map(line).join("\n")}\n\nDu kannst sie jederzeit und in Etappen bearbeiten und findest sie unter „Schulungen“. Wenn etwas hakt, melde dich gern bei mir.\n\nViele Grüße\nLena`;
  if($("#dScrim").hidden)lastFocus=document.activeElement;
  $("#modal").innerHTML=`<button type="button" class="xbtn" id="mClose" aria-label="Schließen">${ic(I.x)}</button><h2 id="mTitle">Erinnerung senden</h2>
-  <div class="d-meta">Schulung: <b>${esc(C.title)}</b> · an ${L.length} ${one?"Person":"Personen"}:</div><div class="rcpt">${L.map(p=>`<span>${esc(p.name)}</span>`).join("")}</div>
+  <div class="d-meta">An <b>${esc(x.name)}</b> · ${esc(KM[x.kpf].name)}</div>
+  <div class="d-meta" style="margin-top:10px">Offene Lektionen:</div><div class="rcpt">${open.map(o=>`<span>${esc(o.c.title)}</span>`).join("")}</div>
   <label for="mText" class="d-meta" style="display:block;font-weight:700">Nachricht</label><textarea id="mText">${esc(msg)}</textarea>
-  <p class="note">Im CHANCENcampus ginge die Erinnerung als E-Mail an die hinterlegten Adressen. Im Prototyp wird nichts versendet.</p>
+  <p class="note">Im CHANCENcampus ginge die Erinnerung als E-Mail an die hinterlegte Adresse. Im Prototyp wird nichts versendet.</p>
   <div class="dacts"><button type="button" class="pbtn" id="mCopy">${ic(I.copy)}Text kopieren</button><button type="button" class="obtn" id="mCancel">Schließen</button></div>`;
  $("#mScrim").hidden=false;$("#mText").focus();
  $("#mClose").onclick=$("#mCancel").onclick=closeM;
@@ -577,7 +509,7 @@ document.addEventListener("click",e=>{
  const oa=e.target.closest("[data-oamp]");if(oa){F.oamp=oa.dataset.oamp;renderO();return}
  const ov=e.target.closest("[data-ov]");if(ov){openO(+ov.dataset.ov);return}
  const o=e.target.closest("[data-open]");if(o){openD(+o.dataset.open);return}
- const m=e.target.closest("[data-remind]");if(m&&!m.disabled){openM([+m.dataset.remind]);return}
+ const m=e.target.closest("[data-oremind]");if(m&&!m.disabled){openM(+m.dataset.oremind);return}
  if(e.target.closest(".proto"))toast("Im Prototyp ohne Funktion.");
  if(e.target===$("#dScrim"))closeD();if(e.target===$("#mScrim"))closeM();
 });
@@ -586,12 +518,10 @@ $("#fCourse").onchange=e=>setCourse(e.target.value);
 $("#fKpf").onchange=e=>{F.kpf=e.target.value;render()};
 $("#fName").oninput=e=>{F.name=e.target.value;render()};
 $("#fSort").onchange=e=>{F.sort=e.target.value;render()};
-["#eP","#eV","#eD"].forEach(s=>$(s).onchange=renderE);
-$("#eCopy").onclick=()=>copy(csv(scope().sort(SORT.name),eOpt()),"CSV kopiert. In Excel einfügen.");
 const TOP=$("#totop");addEventListener("scroll",()=>TOP.hidden=scrollY<400,{passive:true});TOP.onclick=()=>scrollTo({top:0,behavior:"smooth"});
 
-const TITLES={uebersicht:"Gesamtübersicht",fortschritt:"Schulungsfortschritt",auswertung:"Kumulative Auswertung",export:"Export"};
-const LEADS={uebersicht:"Pro Person auf einen Blick: welche Lektionen schon abgeschlossen sind, welche laufen und welche noch fehlen. Ein Klick auf ein Feld zeigt die Kapitel und Punkte dieser Lektion.",fortschritt:$("#vlead").textContent,auswertung:"Die Zusammenfassung für die gewählte Schulung: wie viele fertig sind, wie weit alle gekommen sind und welche Quizze schwerfallen. Ganz unten siehst du alle Schulungen im Vergleich.",export:"Exportiere den Stand der gewählten Schulung für deine KPFs als Tabelle, zum Beispiel für Teamgespräche oder das Reporting."};
+const TITLES={uebersicht:"Gesamtübersicht",fortschritt:"Schulungsfortschritt"};
+const LEADS={uebersicht:"Pro Person auf einen Blick: welche Lektionen schon abgeschlossen sind, welche laufen und welche noch fehlen. Ein Klick auf ein Feld zeigt die Kapitel und Punkte dieser Lektion.",fortschritt:$("#vlead").textContent};
 function route(){const h=location.hash.slice(1);view=TITLES[h]?h:"uebersicht";
  $$(".view").forEach(v=>v.hidden=v.id!=="v-"+view);$$(".only-f").forEach(e=>e.hidden=view!=="fortschritt");$$(".only-fo").forEach(e=>e.hidden=view!=="fortschritt"&&view!=="uebersicht");$$(".only-o").forEach(e=>e.hidden=view!=="uebersicht");$(".course").hidden=view==="uebersicht";
  $$(".nav a").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
