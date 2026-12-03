@@ -159,6 +159,36 @@ th.c-name{z-index:2}
 .cb.g{background:var(--g-bg);color:var(--good-t)}.cb.o{background:var(--o-bg);color:var(--warn-t)}.cb.r{background:var(--r-bg);color:var(--crit-t)}
 .na{color:var(--dis-ink);font-size:13px}
 .ov th.oc{white-space:normal;min-width:150px;line-height:1.25}
+.kf>*+*{margin-top:12px}
+.kf .fld{background:var(--bg);border-bottom:1.5px solid var(--dis-line);border-radius:4px 4px 0 0;padding:5px 12px 3px}
+.kf .fld:focus-within{border-bottom-color:var(--pine)}
+.kf .fld label{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.kf .fld input,.kf .fld select{width:100%;border:0;background:transparent;font-size:16px;padding:2px 0 5px;min-height:32px}
+.kf .fld input:focus-visible,.kf .fld select:focus-visible{outline:none}
+.kf-r1{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}.kf-r1>span{font-size:14px}
+.kf-r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.kf-r1,.kf-r3{grid-template-columns:minmax(0,1fr)}.kf-r1>span{display:none}}
+.ms{position:relative}
+.ms summary{list-style:none;cursor:pointer;background:var(--bg);border-bottom:1.5px solid var(--dis-line);border-radius:4px 4px 0 0;padding:10px 12px;min-height:46px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted)}
+.ms summary::-webkit-details-marker{display:none}
+.ms summary b{color:var(--ink);font-weight:600}
+.ms summary svg{transition:transform .15s}.ms[open] summary svg{transform:rotate(90deg)}
+.ms-p{position:absolute;z-index:20;left:0;right:0;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:0 0 12px 12px;padding:6px;max-height:300px;overflow:auto}
+.ms-p label{display:flex;gap:12px;align-items:center;padding:8px 10px;min-height:44px;cursor:pointer;border-radius:8px;font-size:15px}
+.ms-p label:hover{background:var(--bg)}.ms-p input{width:18px;height:18px;accent-color:var(--pine)}
+.ms-p small{color:var(--muted);font-size:13px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}.cchips:empty{display:none}
+.cchips button{border:0;background:var(--pine-soft);color:var(--pine-ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px;cursor:pointer;min-height:30px}
+.kmsg{text-align:center;font-size:14px;padding:10px 16px}
+.wk{display:flex;align-items:flex-end;gap:4px;height:210px;border-bottom:1px solid var(--dis-line);padding-top:8px}
+.wk .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;cursor:help;min-width:0}
+.wk .bar{width:min(24px,80%);background:var(--pine);border-radius:4px 4px 0 0;min-height:0}
+.wk .col:hover .bar,.wk .col:focus-visible .bar{background:var(--pine-ink);opacity:.85}
+.wk .v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.wkl{display:flex;gap:4px;margin-top:6px}.wkl span{flex:1;text-align:center;font-size:13px;color:var(--muted);min-width:0;white-space:nowrap}
+@media(max-width:600px){.wkl span:nth-child(even){visibility:hidden}}
+.dist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:800px){.dist{grid-template-columns:minmax(0,1fr)}}
+.dist h4{margin:0 0 8px;font-size:14px}
 .flag{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;color:var(--warn-t)}
 /* Export */
 .opts{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0 14px}
@@ -236,6 +266,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
   <nav class="nav" aria-label="Bereiche">
    <a href="#uebersicht" data-v="uebersicht"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Gesamtübersicht</a>
    <a href="#fortschritt" data-v="fortschritt"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Fortschritt</a>
+   <a href="#auswertung" data-v="auswertung"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Kumulative Auswertung</a>
   </nav>
   <div class="sfoot">
    <div style="font-size:12px">Aktuelle Ansicht</div>
@@ -255,7 +286,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
    <div class="demo"><b>Demo-Version</b>Alle Namen und Daten sind erfunden.</div>
   </div>
 
-  <section class="card" aria-label="Filter">
+  <section class="card" aria-label="Filter" id="gFilter">
    <div class="course">
     <div><label for="fCourse">Bearbeitete Lektionen</label><select id="fCourse"></select></div>
     <p class="cmeta" id="cMeta"></p>
@@ -284,6 +315,22 @@ textarea{width:100%;min-height:220px;border:2px solid var(--pine);border-radius:
   <section id="v-uebersicht" class="view" hidden>
    <div class="card tablecard"><div class="scroll"><table class="grid ov" id="oTable"><thead id="oHead"></thead><tbody id="oRows"></tbody></table></div></div>
    <p class="note" id="oCount"></p>
+  </section>
+
+  <section id="v-auswertung" class="view" hidden>
+   <div class="card kf" aria-label="Filter der Auswertung">
+    <div class="kf-r1"><div class="fld"><label for="kFrom">Startdatum</label><input type="date" id="kFrom"></div><span>bis</span><div class="fld"><label for="kTo">Enddatum</label><input type="date" id="kTo"></div></div>
+    <details class="ms" id="msKpf"><summary></summary><div class="ms-p"></div></details>
+    <details class="ms" id="msLand"><summary></summary><div class="ms-p"></div></details>
+    <div class="fld"><label for="kCity">Städte hinzufügen</label><input id="kCity" list="cityList" placeholder="Stadt eingeben oder auswählen, dann Enter" autocomplete="off"><datalist id="cityList"></datalist><div class="cchips" id="cChips"></div></div>
+    <div class="kf-r3">
+     <div class="fld"><label for="kCourse">Lektion</label><select id="kCourse"></select></div>
+     <div class="fld"><label for="kChap">Kapitel</label><select id="kChap"></select></div>
+     <div class="fld"><label for="kStatus">Status</label><select id="kStatus"><option value="all">Alle Personen</option><option value="g">Abgeschlossen</option><option value="o">In Bearbeitung</option><option value="r">Nicht begonnen oder inaktiv</option></select></div>
+    </div>
+   </div>
+   <div class="card kmsg" id="kMsg" role="status"></div>
+   <div id="kOut"></div>
   </section>
 
   <section id="v-fortschritt" class="view">
@@ -320,9 +367,10 @@ const T=14,DAY=864e5,today=new Date();today.setHours(12,0,0,0);
 const pad=n=>String(n).padStart(2,"0");
 const dAgo=n=>new Date(today.getTime()-n*DAY);
 const fmt=n=>{const d=dAgo(n);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const fmtS=n=>{const d=dAgo(n);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.`};
 const rel=n=>n==null?"Noch nie":n===0?"heute":n===1?"gestern":`vor ${n} Tagen`;
 const dec=x=>x.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
-const KPF=[{id:"D1",name:"KPF Demo 1",schule:"Gemeinschaftsschule Am Park"},{id:"D2",name:"KPF Demo 2",schule:"Realschule plus Lindenhof"},{id:"D3",name:"KPF Demo 3",schule:"Gesamtschule Nordstadt"},{id:"D4",name:"KPF Demo 4",schule:"Oberschule Am Hafen"}];
+const KPF=[{id:"D1",name:"KPF Demo 1",schule:"Gemeinschaftsschule Am Park",land:"Hamburg",stadt:"Hamburg"},{id:"D2",name:"KPF Demo 2",schule:"Realschule plus Lindenhof",land:"Rheinland-Pfalz",stadt:"Mainz"},{id:"D3",name:"KPF Demo 3",schule:"Gesamtschule Nordstadt",land:"Nordrhein-Westfalen",stadt:"Köln"},{id:"D4",name:"KPF Demo 4",schule:"Oberschule Am Hafen",land:"Bremen",stadt:"Bremen"}];
 const KM=Object.fromEntries(KPF.map(k=>[k.id,k]));
 const ROLE={LeKo:"Lernkoordination",SchuKo:"Schulkoordination"};
 const PEOPLE=[["Sophie","Krüger","SchuKo","D1"],["Malik","Yilmaz","LeKo","D1"],["Hannah","Schulz","LeKo","D1"],["Jonas","Becker","LeKo","D1"],["Aylin","Demir","LeKo","D1"],["Leon","Fischer","LeKo","D1"],
@@ -445,7 +493,84 @@ function openO(id){
   <div class="dacts">${x.k!=="g"?`<button type="button" class="pbtn" data-oremind="${x.id}">${ic(I.bell)}Erinnerung zu offenen Lektionen</button>`:""}</div>`;
  $("#dScrim").hidden=false;$("#dClose").focus();$("#dClose").onclick=closeD;
 }
-function render(){if(view==="uebersicht")renderO();else renderF()}
+
+// Kumulative Auswertung
+const KF={course:"",chap:"all",status:"all",kpfs:[],laender:[],cities:[],from:"",to:""};
+const LAENDER=[...new Set(KPF.map(k=>k.land))].sort((a,b)=>a.localeCompare(b,"de")),STAEDTE=[...new Set(KPF.map(k=>k.stadt))].sort((a,b)=>a.localeCompare(b,"de"));
+const chev=ic('<path d="M9 6l6 6-6 6"/>');
+function msInit(id,ph,items,key){const el=$(id);
+ const sum=()=>{const sel=KF[key];el.querySelector("summary").innerHTML=`<span>${sel.length?`<b>${sel.map(v=>esc(items.find(i=>i.v===v).l)).join(", ")}</b>`:esc(ph)}</span>${chev}`};
+ el.querySelector(".ms-p").innerHTML=items.map(i=>`<label><input type="checkbox" value="${esc(i.v)}"><span>${esc(i.l)}${i.s?`<br><small>${esc(i.s)}</small>`:""}</span></label>`).join("");
+ el.querySelector(".ms-p").onchange=()=>{KF[key]=[...el.querySelectorAll("input:checked")].map(c=>c.value);sum();renderK()};sum()}
+msInit("#msKpf","Aus welchen KPF / Schulen sollen die Daten kommen?",KPF.map(k=>({v:k.id,l:k.name,s:`${k.schule} · ${k.stadt}`})),"kpfs");
+msInit("#msLand","Welche Bundesländer sollen beachtet werden?",LAENDER.map(l=>({v:l,l})),"laender");
+document.addEventListener("click",e=>{$$(".ms[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
+$("#cityList").innerHTML=STAEDTE.map(c=>`<option value="${esc(c)}">`).join("");
+const cChips=()=>{$("#cChips").innerHTML=KF.cities.map(c=>`<button type="button" data-city="${esc(c)}" aria-label="${esc(c)} entfernen">${esc(c)} ✕</button>`).join("")};
+const addCity=()=>{const v=$("#kCity").value.trim(),m=STAEDTE.find(c=>c.toLowerCase()===v.toLowerCase());if(!v)return;if(!m){toast(`„${v}“ gibt es in deinen KPFs nicht.`);return}if(!KF.cities.includes(m))KF.cities.push(m);$("#kCity").value="";cChips();renderK()};
+$("#kCity").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addCity()}};
+$("#kCity").onchange=()=>{if(STAEDTE.includes($("#kCity").value.trim()))addCity()};
+$("#cChips").onclick=e=>{const b=e.target.closest("[data-city]");if(b){KF.cities=KF.cities.filter(c=>c!==b.dataset.city);cChips();renderK()}};
+$("#kCourse").innerHTML=`<option value="">Bitte wählen</option>`+COURSES.map(c=>`<option value="${c.id}">${esc(c.title)}${c.example?" (Beispiel)":""}</option>`).join("");
+const chapOpts=()=>{const K=CM[KF.course];$("#kChap").innerHTML=`<option value="all">Alle Kapitel</option>`+(K?K.ch.map((t,i)=>`<option value="${i}">${i+1}. ${esc(t)}</option>`).join(""):"");$("#kChap").disabled=!K;KF.chap="all"};chapOpts();
+$("#kCourse").onchange=e=>{KF.course=e.target.value;chapOpts();renderK()};
+$("#kChap").onchange=e=>{KF.chap=e.target.value;renderK()};
+$("#kStatus").onchange=e=>{KF.status=e.target.value;renderK()};
+$("#kFrom").onchange=e=>{KF.from=e.target.value;renderK()};$("#kTo").onchange=e=>{KF.to=e.target.value;renderK()};
+const agoOf=v=>{if(!v)return null;const d=new Date(v+"T12:00:00");return Math.round((today-d)/DAY)};
+const isoKW=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/DAY+1)/7)};
+const seg=(lbl,sub,G)=>{const n=G.length,c={g:0,o:0,r:0};G.forEach(x=>c[x.st.k]++);const nm={g:"Abgeschlossen",o:"In Bearbeitung",r:"Nicht begonnen oder inaktiv"};
+ return `<div class="segrow"><div class="seglbl">${esc(lbl)}${sub?`<small>${esc(sub)}</small>`:""}</div><div class="seg" role="img" aria-label="${esc(lbl)}: ${c.g} abgeschlossen, ${c.o} in Bearbeitung, ${c.r} nicht begonnen oder inaktiv">${["g","o","r"].filter(k=>c[k]).map(k=>`<span class="b ${k}" style="flex-grow:${c[k]}" tabindex="0" data-tt="${nm[k]}" data-tip="${c[k]} von ${n} · ${Math.round(c[k]/n*100)} %">${c[k]}</span>`).join("")}</div><div class="segn">${n}</div></div>`};
+function fitSeg(){$$(".seg .b").forEach(b=>{b.classList.remove("nolbl");if(b.scrollWidth>b.clientWidth+1||b.clientWidth<22)b.classList.add("nolbl")})}
+const kro=new ResizeObserver(()=>{if(view==="auswertung")fitSeg()});kro.observe($("#main"));
+const distRows=(arr,lab)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.map(r=>`<div class="lb" style="font-weight:500">${esc(r.l)}</div><div class="tr"><span class="fill" style="width:calc((100% - 92px) * ${r.n/tot})" tabindex="0" data-tt="${esc(r.l)}" data-tip="${r.n} ${lab} · ${Math.round(r.n/tot*100)} %"></span><span class="val">${r.n}</span></div>`).join("")};
+function renderK(){
+ const msg=$("#kMsg"),out=$("#kOut"),K=CM[KF.course];
+ const fA=agoOf(KF.from),tA=agoOf(KF.to);
+ const say=t=>{msg.textContent=t;msg.hidden=false;out.innerHTML=""};
+ if(!K)return say("Die Lektion muss gewählt werden.");
+ if(fA!=null&&tA!=null&&fA<tA)return say("Das Startdatum muss vor dem Enddatum liegen.");
+ const S=K.X.filter(x=>{const k=KM[x.kpf];return(!KF.kpfs.length||KF.kpfs.includes(x.kpf))&&(!KF.laender.length||KF.laender.includes(k.land))&&(!KF.cities.length||KF.cities.includes(k.stadt))&&(KF.status==="all"||x.st.k===KF.status)});
+ if(!S.length)return say("Für diese Auswahl gibt es keine Personen. Passe die Filter an.");
+ msg.hidden=true;
+ const N=K.ch.length,n=S.length,c={g:0,o:0,r:0};S.forEach(x=>c[x.st.k]++);
+ const inR=a=>a!=null&&(fA==null||a<=fA)&&(tA==null||a>=tA);
+ const ev=S.flatMap(x=>x.ch.map((o,i)=>({x,o,i})).filter(e=>e.o.st==="pass"&&inR(e.o.ago)&&(KF.chap==="all"||e.i===+KF.chap)));
+ const doneR=S.filter(x=>x.p===N&&inR(x.d)).length;
+ const avgA=ev.length?ev.reduce((a,e)=>a+e.o.att,0)/ev.length:0,avgS=ev.length?ev.reduce((a,e)=>a+e.o.score,0)/ev.length:0;
+ const allAgo=S.flatMap(x=>x.ch.filter(o=>o.st==="pass").map(o=>o.ago)),startA=fA??(allAgo.length?Math.max(...allAgo):28),endA=tA??0;
+ const range=`${fmt(startA)} bis ${fmt(endA)}`;
+ const kpfTxt=KF.kpfs.length?KF.kpfs.map(i=>KM[i].name).join(", "):"alle deine KPFs";
+ // Wochen
+ const mon=a=>{const d=dAgo(a);const w=(d.getDay()+6)%7;return a+w};
+ let weeks=[];for(let a=mon(startA);a>=endA;a-=7)weeks.push({a,n:0});weeks=weeks.slice(-26);
+ ev.forEach(e=>{const w=weeks.find(w=>e.o.ago<=w.a&&e.o.ago>w.a-7);if(w)w.n++});
+ const mx=Math.max(1,...weeks.map(w=>w.n));
+ const chTitle=KF.chap==="all"?"":` · Kapitel ${+KF.chap+1}`;
+ let html=`<h2 class="v-title">${c.g} von ${n} haben „${esc(K.title)}“ abgeschlossen</h2>
+ <p class="lead">Zeitraum ${range} · ${esc(kpfTxt)}${KF.laender.length?" · "+esc(KF.laender.join(", ")):""}${KF.cities.length?" · "+esc(KF.cities.join(", ")):""}${KF.status!=="all"?" · nur „"+$("#kStatus").selectedOptions[0].text+"“":""}${chTitle}</p>
+ <div class="tiles"><div class="tile hero"><div class="l">Abgeschlossen (Stand heute)</div><div class="v">${Math.round(c.g/n*100)} %</div><div class="d">${doneR?`+${doneR} im gewählten Zeitraum`:"keine Abschlüsse im gewählten Zeitraum"}</div></div>
+ <div class="tile"><div class="l">Bestandene Kapitel im Zeitraum</div><div class="v">${ev.length}</div></div>
+ <div class="tile"><div class="l">Ø Versuche bis zum Bestehen</div><div class="v">${ev.length?dec(avgA):"–"}</div></div>
+ <div class="tile"><div class="l">Ø Punkte im besten Versuch</div><div class="v">${ev.length?dec(avgS):"–"} <small>von ${K.q}</small></div></div></div>
+ <div class="card"><h3>Bestandene Kapitel pro Woche${chTitle}</h3><p class="sub">Wann im gewählten Zeitraum Quizze bestanden wurden</p>
+ <div class="wk" role="img" aria-label="Bestandene Kapitel pro Woche">${weeks.map(w=>{const d=dAgo(w.a);return `<div class="col" tabindex="0" data-tt="KW ${isoKW(d)} (ab ${fmtS(w.a)})" data-tip="${w.n} ${w.n===1?"Kapitel":"Kapitel"} bestanden"><span class="v">${w.n||""}</span><span class="bar" style="height:${w.n/mx*82}%"></span></div>`}).join("")}</div>
+ <div class="wkl">${weeks.map(w=>`<span>KW ${isoKW(dAgo(w.a))}</span>`).join("")}</div></div>
+ <div class="card"><h3>Stand je KPF</h3><p class="sub">Anzahl Personen nach Ampelstatus, Stand heute</p><div class="keys"><span><i class="g"></i>Abgeschlossen</span><span><i class="o"></i>In Bearbeitung</span><span><i class="r"></i>Nicht begonnen oder inaktiv</span></div>${KPF.filter(k=>S.some(x=>x.kpf===k.id)).map(k=>seg(k.name,`${k.schule} · ${k.stadt}`,S.filter(x=>x.kpf===k.id))).join("")}</div>`;
+ if(KF.chap==="all"){
+  const st=K.ch.map((t,i)=>{const pp=ev.filter(e=>e.i===i).map(e=>e.o);return{t,i,n:pp.length,first:pp.filter(o=>o.att===1).length,att:pp.length?pp.reduce((a,o)=>a+o.att,0)/pp.length:0,sc:pp.length?pp.reduce((a,o)=>a+o.score,0)/pp.length:0,stuck:S.filter(x=>x.ch[i].st==="fail").length}});
+  const cand=st.filter(s=>s.n>=2),hard=cand.length?cand.reduce((a,b)=>b.att>a.att?b:a):null,isH=hard&&hard.att>1.2;
+  html+=`<div class="card"><h3>Bestanden je Kapitel</h3><p class="sub">Personen, die das Quiz im gewählten Zeitraum bestanden haben</p><div class="fun">${st.map(s=>`<div class="lb"><b>${s.i+1}</b>${esc(s.t)}</div><div class="tr"><span class="fill" style="width:calc((100% - 92px) * ${s.n/n})" tabindex="0" data-tt="Kapitel ${s.i+1}: ${esc(s.t)}" data-tip="${s.n} von ${n} bestanden · ${Math.round(s.n/n*100)} %"></span><span class="val">${s.n} von ${n}</span></div>`).join("")}</div></div>
+  <div class="card"><h3>Welche Quizze schwerfallen</h3><p class="sub">${isH?`Kapitel ${hard.i+1} „${esc(hard.t)}“ braucht im Schnitt die meisten Versuche (${dec(hard.att)}), nur ${Math.round(hard.first/hard.n*100)} % bestehen im ersten Versuch.`:"Bisher fällt kein Quiz deutlich aus der Reihe."}</p><div class="scroll"><table class="diff"><thead><tr><th>Kapitel</th><th class="n">Bestanden</th><th class="n">Im 1. Versuch</th><th class="n">Ø Versuche</th><th class="n">Ø Punkte</th><th class="n">Hängen gerade fest</th></tr></thead><tbody>${st.map(s=>{const h=isH&&s.i===hard.i;return `<tr class="${h?"hard":""}"><td><b>${s.i+1}</b> ${esc(s.t)}${h?`<span class="flag">meiste Versuche</span>`:""}</td><td class="n">${s.n}</td><td class="n">${s.n?Math.round(s.first/s.n*100)+" %":"–"}</td><td class="n">${s.n?dec(s.att):"–"}</td><td class="n">${s.n?dec(s.sc):"–"}</td><td class="n">${s.stuck}</td></tr>`}).join("")}</tbody></table></div></div>`;
+ }else{
+  const i=+KF.chap,pp=ev.map(e=>e.o),stuck=S.filter(x=>x.ch[i].st==="fail"),sc=[];for(let v=K.q;v>=need(K);v--)sc.push({l:`${v} von ${K.q} Punkten`,n:pp.filter(o=>o.score===v).length});
+  const at=[1,2,3].map(v=>({l:v===3?"3 oder mehr Versuche":`${v} ${v>1?"Versuche":"Versuch"}`,n:pp.filter(o=>v===3?o.att>=3:o.att===v).length}));
+  html+=`<div class="card"><h3>Kapitel ${i+1}: ${esc(K.ch[i])}</h3><p class="sub">${pp.length} ${pp.length===1?"Person hat":"Personen haben"} das Quiz im gewählten Zeitraum bestanden, ${stuck.length} ${stuck.length===1?"hängt":"hängen"} gerade fest${stuck.length?": "+stuck.map(x=>esc(x.name)).join(", "):""}.</p>
+  <div class="dist"><div><h4>Punkte im besten Versuch</h4><div class="fun">${distRows(sc,"Personen")}</div></div><div><h4>Versuche bis zum Bestehen</h4><div class="fun">${distRows(at,"Personen")}</div></div></div></div>`;
+ }
+ out.innerHTML=html;requestAnimationFrame(fitSeg);
+}
+function render(){if(view==="uebersicht")renderO();else if(view==="auswertung")renderK();else renderF()}
 function setCourse(id){if(!CM[id])return;C=CM[id];try{localStorage.setItem("stb-schulung",id)}catch(e){}applyCourse();render()}
 
 // Detailansicht
@@ -520,10 +645,10 @@ $("#fName").oninput=e=>{F.name=e.target.value;render()};
 $("#fSort").onchange=e=>{F.sort=e.target.value;render()};
 const TOP=$("#totop");addEventListener("scroll",()=>TOP.hidden=scrollY<400,{passive:true});TOP.onclick=()=>scrollTo({top:0,behavior:"smooth"});
 
-const TITLES={uebersicht:"Gesamtübersicht",fortschritt:"Schulungsfortschritt"};
-const LEADS={uebersicht:"Pro Person auf einen Blick: welche Lektionen schon abgeschlossen sind, welche laufen und welche noch fehlen. Ein Klick auf ein Feld zeigt die Kapitel und Punkte dieser Lektion.",fortschritt:$("#vlead").textContent};
+const TITLES={uebersicht:"Gesamtübersicht",fortschritt:"Schulungsfortschritt",auswertung:"Kumulative Auswertung"};
+const LEADS={uebersicht:"Pro Person auf einen Blick: welche Lektionen schon abgeschlossen sind, welche laufen und welche noch fehlen. Ein Klick auf ein Feld zeigt die Kapitel und Punkte dieser Lektion.",fortschritt:$("#vlead").textContent,auswertung:"Hier kannst du eine kumulative Auswertung der Lektionen betrachten. Wähle eine Lektion und stelle Zeitraum, KPF, Bundesland oder Stadt ein. Gezählt werden die bestandenen Kapitel-Quizze im gewählten Zeitraum, der Abschlussstand bezieht sich auf heute."};
 function route(){const h=location.hash.slice(1);view=TITLES[h]?h:"uebersicht";
- $$(".view").forEach(v=>v.hidden=v.id!=="v-"+view);$$(".only-f").forEach(e=>e.hidden=view!=="fortschritt");$$(".only-fo").forEach(e=>e.hidden=view!=="fortschritt"&&view!=="uebersicht");$$(".only-o").forEach(e=>e.hidden=view!=="uebersicht");$(".course").hidden=view==="uebersicht";
+ $$(".view").forEach(v=>v.hidden=v.id!=="v-"+view);$$(".only-f").forEach(e=>e.hidden=view!=="fortschritt");$$(".only-fo").forEach(e=>e.hidden=view!=="fortschritt"&&view!=="uebersicht");$$(".only-o").forEach(e=>e.hidden=view!=="uebersicht");$(".course").hidden=view==="uebersicht";$("#gFilter").hidden=view==="auswertung";
  $$(".nav a").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  $("#vh").textContent=TITLES[view];$("#vlead").textContent=LEADS[view];$(".filters").classList.toggle("short",view!=="fortschritt"&&view!=="uebersicht");hideTip();render()}
 addEventListener("hashchange",route);applyCourse();route();
