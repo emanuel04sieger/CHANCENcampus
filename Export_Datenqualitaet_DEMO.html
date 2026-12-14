@@ -115,7 +115,7 @@ select:disabled{opacity:.5}
 .mode input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
 .mode b{font-size:17px}
 .mode small{display:block;color:var(--mut);margin-top:4px;line-height:1.45}
-.warn{display:flex;gap:10px;align-items:flex-start;background:#fdf1df;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px;color:#6b3d00}
+.alert{display:flex;gap:10px;align-items:flex-start;background:#fdf1df;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px;color:#6b3d00}
 .nsent{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;font-weight:600}
 .nsent .step{max-width:none}
 .nsent input{width:70px}
@@ -134,7 +134,7 @@ select:disabled{opacity:.5}
       <label class="mode"><input type="radio" name="mode" value="extern" checked><span><b>Extern, pseudonymisiert</b><small>Für Stiftungen, Berichte und Partner. Kinder erscheinen nur mit Pseudonym (z. B. Kind 1F44A9), ohne Namen.</small></span></label>
       <label class="mode"><input type="radio" name="mode" value="intern"><span><b>Intern, mit Klarnamen</b><small>Für die eigene Auswertung im Team. Vor- und Nachname stehen direkt im Export, eine Zuordnungstabelle ist nicht nötig.</small></span></label>
     </div>
-    <div class="warn" id="mode-warn" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M9 1 17 16H1z M9 7v4 M9 13v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="mode-warn-t"></span></div>
+    <div class="alert" id="mode-warn" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M9 1 17 16H1z M9 7v4 M9 13v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="mode-warn-t"></span></div>
   </div>
   <div class="card">
     <h2>Zeitraum <span class="new">neu</span></h2>
@@ -176,11 +176,11 @@ select:disabled{opacity:.5}
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
-.tile{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tile{display:block;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .tile b{display:block;font-size:clamp(26px,2.6vw,34px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
 .tile span{display:block;font-weight:700;font-size:14px;margin-top:6px}
 .tile small{display:block;color:var(--mut);line-height:1.35;margin-top:2px}
-.tile.warn{box-shadow:inset 4px 0 0 var(--or),0 1px 2px rgba(0,0,0,.06)}
+.tile.hi{box-shadow:inset 4px 0 0 var(--or),0 1px 2px rgba(0,0,0,.06)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 16px}
 .hb{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(92px,auto);gap:10px;align-items:center;font-size:14px;min-height:30px}
 .hb .t{height:18px;background:#f0f0f0;border-radius:0 4px 4px 0}
@@ -203,6 +203,7 @@ select:disabled{opacity:.5}
 .dqt{width:100%;border-collapse:collapse;font-size:14px}
 .dqt th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
 .dqt td{padding:8px 10px;border-bottom:1px solid var(--line)}
+@media(min-width:601px){.dqt{white-space:nowrap}}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 #tip{position:fixed;z-index:50;background:#1f2328;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;pointer-events:none;max-width:260px}
 </style>
@@ -239,7 +240,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     </div>
     <div class="card">
       <h2 id="nt-h"></h2>
-      <p class="small mut">Gültige Tests je Kind und Testreihe im Zeitraum. Wichtig für Vorher-Nachher-Vergleiche in der kumulativen Auswertung.</p>
+      <p class="small mut">Gültige Tests je Kind und Testreihe im Zeitraum.</p>
       <div id="nt-bars" style="display:grid;gap:4px;margin-top:10px"></div>
     </div>
   </div>
@@ -445,7 +446,7 @@ function doExport(){
   const csv=[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>cell(c[1](r))).join(';'))].join('\r\n');
   const p=PRESETS.find(x=>x.id===F.preset),name=`lerndaten_${MODE}_${(p?p.label:'zeitraum').toLowerCase().replace(/[^a-z0-9äöü]+/g,'-')}_${TODAY}.csv`;
   const kids=new Set(rows.map(r=>r.uid)).size;
-  modal(MODE==='intern'?'Interner Export bereit':'Externer Export bereit',`<p><b>${nf(rows.length)} Tests</b> von ${nf(kids)} Kindern, ${cols.length} Spalten<br><span class="small mut">${esc(name)}</span></p>${MODE==='intern'?'<p class="warn" style="margin-top:0">Enthält Vor- und Nachnamen. Nur intern verwenden, nicht weitergeben.</p>':'<p class="small">Ohne Namen, Kinder nur mit Pseudonym.</p>'}<p class="small mut">Semikolon-getrennt, Dezimalkomma, UTF-8, öffnet direkt in Excel.</p><p class="small" id="m-msg" role="status"></p>`,[
+  modal(MODE==='intern'?'Interner Export bereit':'Externer Export bereit',`<p><b>${nf(rows.length)} Tests</b> von ${nf(kids)} Kindern, ${cols.length} Spalten<br><span class="small mut">${esc(name)}</span></p>${MODE==='intern'?'<p class="alert" style="margin-top:0">Enthält Vor- und Nachnamen. Nur intern verwenden, nicht weitergeben.</p>':'<p class="small">Ohne Namen, Kinder nur mit Pseudonym.</p>'}<p class="small mut">Semikolon-getrennt, Dezimalkomma, UTF-8, öffnet direkt in Excel.</p><p class="small" id="m-msg" role="status"></p>`,[
     ['Herunterladen',()=>{if(DL){DL.save({filename:name,data:'﻿'+csv}).then(()=>$('#m-msg').textContent='Gespeichert.',e=>$('#m-msg').textContent=e&&e.code==='declined'?'Abgebrochen.':'Download hier nicht möglich, bitte kopieren.');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();$('#m-msg').textContent='Download gestartet.'}catch(e){$('#m-msg').textContent='Download nicht möglich, bitte kopieren.'}}],
     ['CSV kopieren',()=>{navigator.clipboard.writeText(csv).then(()=>$('#m-msg').textContent='In die Zwischenablage kopiert.',()=>$('#m-msg').textContent='Kopieren wurde vom Browser blockiert.')}],
     ['Schließen',()=>$('#modal').hidden=true]]);
@@ -465,7 +466,7 @@ $('#mndec').addEventListener('click',()=>setN(F.minN-1));$('#mninc').addEventLis
 
 /* ---------- Datenqualität ---------- */
 function hbars(items,max){return items.map(x=>`<div class="hb" data-tip="${esc(x.tip||'')}"><span>${esc(x.l)}${x.flag?' <span class="flag">auffällig</span>':''}</span><span class="t"><i class="${x.flag?'or':''}" style="width:${max?Math.max(1,x.v/max*100):0}%"></i></span><span class="v">${x.txt}</span></div>`).join('')||'<p class="small mut">Keine Daten im Zeitraum.</p>'}
-function tbl(cols,rows,limit=25){if(!rows.length)return '<p class="small mut">Nichts gefunden.</p>';return `<table class="dqt stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>limit?`<p class="small mut">… und ${nf(rows.length-limit)} weitere.</p>`:''}`}
+function tbl(cols,rows,limit=25){if(!rows.length)return '<p class="small mut">Nichts gefunden.</p>';return `<div class="scroll"><table class="dqt stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>limit?`<p class="small mut">… und ${nf(rows.length-limit)} weitere.</p>`:''}`}
 function renderDQ(){
   const p=PRESETS.find(x=>x.id===Q.preset)||PRESETS[0];if(!p)return;Q.preset=p.id;
   $('#q-preset').innerHTML=PRESETS.map(x=>`<option value="${esc(x.id)}"${x.id===Q.preset?' selected':''}>${esc(x.label)}</option>`).join('');
@@ -481,10 +482,11 @@ function renderDQ(){
   const cy=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&!reason(r)&&r.sy===curSY()&&scope(r));
   const inact=[...groupBy(cy,r=>r.uid).values()].map(a=>{const l=a[a.length-1];return {r:l,n:a.length,days:Math.floor((NOW-l.dt)/DAY)}}).filter(x=>x.days>56).sort((a,b)=>b.days-a.days);
   $('#dq-title').textContent=T.length?`${pf(share,0)} der Tests sind ungültig`:'Keine Tests im gewählten Zeitraum';
-  $('#dq-sub').textContent=T.length?`${p.label}: ${nf(few.length)} Tests mit weniger als ${CFG.min} Antworten (meist abgebrochen) und ${nf(many.length)} mit mehr als ${CFG.max} (vermutlich durchgeklickt). Dazu ${nf(dups.length)} doppelt gespeicherte Tests.`:'';
+  $('#dq-sub').textContent=T.length?`${p.label}: ${nf(few.length)} Tests mit weniger als ${CFG.min} und ${nf(many.length)} mit mehr als ${CFG.max} bearbeiteten Aufgaben, dazu ${nf(dups.length)} doppelt gespeicherte Tests.`:'';
   const kids=new Set(T.map(r=>r.uid)).size,dk=new Set(dups.map(r=>r.uid)).size;
-  const tiles=[[nf(T.length),'Tests im Zeitraum',`${nf(kids)} Kinder · ${nf(new Set(T.map(r=>r.kpf)).size)} KPFs`],[pf(T.length?(T.length-inv)/T.length:NaN,0),'Gültig',`${nf(T.length-inv)} Tests`],[nf(few.length),`Unter ${CFG.min} Antworten`,'meist abgebrochen',few.length>0],[nf(many.length),`Über ${CFG.max} Antworten`,'vermutlich durchgeklickt',many.length>0],[nf(dups.length),'Doppelt gespeichert',dups.length?`bei ${nf(dk)} Kindern, wohl Speicherfehler`:'keine gefunden',dups.length>0],[nf(inact.length),'Länger als 8 Wochen ohne Test','Kinder im laufenden Schuljahr',inact.length>0]];
-  $('#dq-tiles').innerHTML=tiles.map(t=>`<div class="tile${t[3]?' warn':''}"><b>${t[0]}</b><span>${esc(t[1])}</span><small>${esc(t[2])}</small></div>`).join('');
+  const sh=n=>T.length?`${pf(n/T.length,0)} der Tests`:'';
+  const tiles=[[nf(T.length),'Tests im Zeitraum',`${nf(kids)} Kinder · ${nf(new Set(T.map(r=>r.kpf)).size)} KPFs`],[pf(T.length?(T.length-inv)/T.length:NaN,0),'Gültig',`${nf(T.length-inv)} Tests`],[nf(few.length),`Unter ${CFG.min} Antworten`,sh(few.length),few.length>0],[nf(many.length),`Über ${CFG.max} Antworten`,sh(many.length),many.length>0],[nf(dups.length),'Doppelt gespeichert',dups.length?`bei ${nf(dk)} Kindern`:'',dups.length>0],[nf(inact.length),'Länger als 8 Wochen ohne Test','Kinder, laufendes Schuljahr',inact.length>0]];
+  $('#dq-tiles').innerHTML=tiles.map(t=>`<div class="tile${t[3]?' hi':''}"><b>${t[0]}</b><span>${esc(t[1])}</span><small>${esc(t[2])}</small></div>`).join('');
   $('#dq-excl').textContent=`Nicht mitgezählt: ${nf(demo)} Tests aus Demo-KPFs, ${nf(free)} Freitext-Einträge.`;
   // je KPF
   const byK=[...groupBy(T,r=>r.kpf)].map(([k,a])=>{const v=a.filter(r=>!reason(r)),gaps=[];for(const s of groupBy(v,r=>r.uid+'|'+r.ex).values())for(let i=1;i<s.length;i++)gaps.push((s[i].dt-s[i-1].dt)/DAY);return {k,stb:a[0].stb,n:a.length,inv:a.length-v.length,dup:a.filter(r=>r.dup).length,gap:median(gaps),last:a[a.length-1].day}});
@@ -503,7 +505,7 @@ function renderDQ(){
   const gaps=[];for(const s of groupBy(V,r=>r.uid+'|'+r.ex).values())for(let i=1;i<s.length;i++)gaps.push(Math.round((s[i].dt-s[i-1].dt)/DAY));
   const B=[['Gleicher Tag',0,0],['1–13 Tage',1,13],['2–4 Wochen',14,28],['4–6 Wochen',29,42],['6–8 Wochen',43,56],['8–12 Wochen',57,84],['Über 12 Wochen',85,1e9]].map(b=>({l:b[0],v:gaps.filter(g=>g>=b[1]&&g<=b[2]).length,flag:b[1]===0}));
   $('#gap-h').textContent=gaps.length?`Im Median ${nf(median(gaps))} Tage zwischen zwei Tests`:'Abstand zwischen Tests';
-  $('#gap-bars').innerHTML=hbars(B.map(b=>({...b,txt:`${nf(b.v)} <small>${pf(gaps.length?b.v/gaps.length:NaN,0)}</small>`,tip:`${b.l}: ${b.v} Abstände`,flag:b.flag&&b.v>0})),Math.max(...B.map(b=>b.v)))+'<p class="small mut" style="margin-top:6px">Zwei gültige Tests am selben Tag verzerren Lernkurven.</p>';
+  $('#gap-bars').innerHTML=hbars(B.map(b=>({...b,txt:`${nf(b.v)} <small>${pf(gaps.length?b.v/gaps.length:NaN,0)}</small>`,tip:`${b.l}: ${b.v} Abstände`,flag:false})),Math.max(...B.map(b=>b.v)));
   // Tests je Kind & Reihe
   const cnt=[...groupBy(V,r=>r.uid+'|'+r.ex).values()].map(a=>a.length),NB=[1,2,3,4,5].map(n=>({l:n<5?`${n} Test${n>1?'s':''}`:'5 oder mehr',v:cnt.filter(c=>n<5?c===n:c>=5).length}));
   const ge2=cnt.filter(c=>c>=2).length;
@@ -513,10 +515,10 @@ function renderDQ(){
   const ord=T.filter(r=>r.tn!==r.chron&&!r.dup);
   const dg=T.filter(r=>r.dupN>0);
   const TABS={
-    inv:['Ungültige Tests',few.length+many.length,'Tests außerhalb von '+CFG.min+' bis '+CFG.max+' Antworten. Gehäuft an einer Schule: Lernkräfte zur Testdurchführung ansprechen.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Bearbeitet',r=>r.oa,1],['Richtig',r=>r.ca,1],['Grund',r=>reason(r)]],[...few,...many].sort((a,b)=>b.dt-a.dt))],
-    dup:['Doppelt gespeichert',dg.length,'Gleiches Kind, gleiche Testreihe, gleiche Minute, gleiche Werte. Vermutlich ein Speicherfehler: an die Technik geben.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Zusätzliche Kopien',r=>r.dupN,1],['Bearb./richtig',r=>`${r.oa} / ${r.ca}`]],dg.sort((a,b)=>b.dupN-a.dupN))],
-    inact:['Lange ohne Test',inact.length,'Kinder mit gültigem Test im laufenden Schuljahr, deren letzter Test mehr als 8 Wochen zurückliegt. Ggf. Nachtestung anstoßen.',()=>tbl([['Kind',x=>x.r.ps],['KPF',x=>x.r.kpf],['Letzter Test',x=>dde(x.r.day)],['Tage seitdem',x=>nf(x.days),1],['Gültige Tests',x=>x.n,1]],inact)],
-    ord:['Testnummer falsch',ord.length,'Die testNumber aus dem Export passt nicht zur zeitlichen Reihenfolge. Der neue Export nummeriert deshalb selbst nach Datum.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Nr. im Export',r=>r.tn,1],['Nr. nach Datum',r=>r.chron,1]],ord.sort((a,b)=>b.dt-a.dt))]};
+    inv:['Ungültige Tests',few.length+many.length,'Tests außerhalb von '+CFG.min+' bis '+CFG.max+' bearbeiteten Aufgaben.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Bearbeitet',r=>r.oa,1],['Richtig',r=>r.ca,1],['Grund',r=>reason(r)]],[...few,...many].sort((a,b)=>b.dt-a.dt))],
+    dup:['Doppelt gespeichert',dg.length,'Gleiches Kind, gleiche Testreihe, gleiche Minute, gleiche Werte.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Zusätzliche Kopien',r=>r.dupN,1],['Bearb./richtig',r=>`${r.oa} / ${r.ca}`]],dg.sort((a,b)=>b.dupN-a.dupN))],
+    inact:['Lange ohne Test',inact.length,'Kinder mit gültigem Test im laufenden Schuljahr, deren letzter Test mehr als 8 Wochen zurückliegt.',()=>tbl([['Kind',x=>x.r.ps],['KPF',x=>x.r.kpf],['Letzter Test',x=>dde(x.r.day)],['Tage seitdem',x=>nf(x.days),1],['Gültige Tests',x=>x.n,1]],inact)],
+    ord:['Testnummer falsch',ord.length,'Die testNumber aus dem Export passt nicht zur zeitlichen Reihenfolge der Tests.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Nr. im Export',r=>r.tn,1],['Nr. nach Datum',r=>r.chron,1]],ord.sort((a,b)=>b.dt-a.dt))]};
   if(!TABS[Q.tab])Q.tab='inv';
   $('#dq-tabs').innerHTML=Object.entries(TABS).map(([k,t])=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${k===Q.tab}">${esc(t[0])} · ${nf(t[1])}</button>`).join('');
   $('#dq-tabnote').textContent=TABS[Q.tab][2];
