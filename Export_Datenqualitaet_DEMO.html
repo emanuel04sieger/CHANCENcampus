@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHANCENkurve Demo: Export und Datenqualität</title>
-<meta name="claude:search" content="Klickbarer Prototyp für die Lerndaten-Seiten einer Lernförder-Plattform: ein Exportbereich mit Filtern nach Zeitraum, Zuständigkeit, Ort, Fach und Testreihe samt Live-Vorschau, dazu eine nur für Admins sichtbare Seite zur Datenqualität mit Kennzahlen, Balkendiagrammen und Listen auffälliger Tests. Grüne Seitenleiste, weiße Karten und orange Knöpfe wie in einer Web-App. Läuft mit erfundenen Beispieldaten oder einer lokal geladenen CSV-Datei.">
+<meta name="claude:search" content="Klickbarer Prototyp für die Lerndaten-Seiten einer Lernförder-Plattform: ein Exportbereich mit Wahl zwischen internem Export mit Klarnamen und externem, pseudonymisiertem Export sowie Filtern nach Zeitraum, Zuständigkeit, Ort, Fach, Testreihe und Mindestanzahl Tests, dazu eine nur für Admins sichtbare Seite zur Datenqualität mit Kennzahlen, Balkendiagrammen und Listen auffälliger Tests. Grüne Seitenleiste, weiße Karten und orange Knöpfe wie in einer Web-App. Läuft mit erfundenen Beispieldaten oder lokal geladenen CSV-Dateien.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,11 +53,8 @@ main{padding:0 clamp(16px,3vw,36px) 48px}
   <div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="#fff"><circle cx="27" cy="27" r="11"/><circle cx="27" cy="6" r="4"/><circle cx="27" cy="48" r="4"/><circle cx="6" cy="27" r="4"/><circle cx="48" cy="27" r="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="42" cy="12" r="3.5"/><circle cx="12" cy="42" r="3.5"/><circle cx="42" cy="42" r="3.5"/></g><circle cx="27" cy="27" r="6" fill="#afca00"/></svg><div><b>CHANCEN</b><span>campus</span></div></div>
   <div class="sect">CHANCENkurve</div>
   <nav id="nav">
-    <a href="#auswertung">Auswertung</a>
-    <a href="#kumulativ">Kumulative Auswertung</a>
     <a href="#export">Export</a>
     <a href="#datenqualitaet" data-admin>Datenqualität <i>Admin</i></a>
-    <a href="#einstellungen" data-admin>CHANCENkurve Einstellungen</a>
   </nav>
   <div class="who"><label for="role">Angemeldet als (Demo)</label><select id="role"></select></div>
   <div class="ver">Prototyp · keine echte Datenverbindung</div>
@@ -66,8 +63,8 @@ main{padding:0 clamp(16px,3vw,36px) 48px}
 <main>
 <div class="demobar">
   <span><strong>Demo</strong> · <span id="src">Beispieldaten (erfunden)</span></span>
-  <label class="lbtn">Eigenen Lerndaten-Export laden<input type="file" id="file" accept=".csv,text/csv" hidden></label>
-  <span class="mut">Die Datei wird nur in diesem Browser gelesen, nichts wird hochgeladen.</span>
+  <label class="lbtn">Eigene Exportdateien laden<input type="file" id="file" accept=".csv,text/csv" multiple hidden></label>
+  <span class="mut">Lerndaten-CSV, optional zusammen mit der Zuordnungs-CSV für Klarnamen. Wird nur in diesem Browser gelesen, nichts wird hochgeladen.</span>
 </div>
 
 <style>
@@ -78,9 +75,7 @@ main{padding:0 clamp(16px,3vw,36px) 48px}
 .pill:hover{background:#cc7a05}
 .pill.ghost{background:#fff;color:#9a5a00;border:2px solid var(--or)}
 .card{background:var(--card);border-radius:14px;padding:20px 22px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.ex-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 20px;align-items:start}
-.ex-grid .side{position:sticky;top:16px}
-@media(max-width:1180px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-grid .side{position:static}}
+.ex{max-width:1000px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:12px}
 .lab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
 select,input[type=date],input[type=number],input[type=text],input[type=search]{width:100%;min-height:44px;border:0;border-bottom:1px solid #c9c9c9;background:var(--soft);border-radius:6px 6px 0 0;padding:8px 10px}
@@ -109,85 +104,74 @@ select:disabled{opacity:.5}
 .step{display:flex;align-items:center;gap:6px;max-width:220px}
 .step button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--lime-d);background:#fff;font-size:22px;font-weight:700;color:var(--lime-d);cursor:pointer}
 .step input{text-align:center;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.stat b{display:block;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800}
-.stat span{font-size:13px;color:var(--mut);font-weight:600}
-.fun{margin-top:16px;display:grid;gap:8px}
-.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
-.fr .bar{grid-column:1/-1;height:10px;background:#eee;border-radius:5px;overflow:hidden}
-.fr .bar i{display:block;height:100%;background:var(--teal);border-radius:0 5px 5px 0}
-.fr b{font-variant-numeric:tabular-nums}
-.fr em{font-style:normal;color:#9a5a00;font-size:13px}
-.ptab{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
-.ptab th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
-.ptab td{padding:8px 10px;border-bottom:1px solid var(--line)}
 .n{text-align:right;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7f4f2;color:#00665b}
-.badge.bad{background:#fdeedb;color:#8a4d00}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
+.mode{position:relative;cursor:pointer;display:block}
+.mode input{position:absolute;opacity:0}
+.mode>span{display:block;height:100%;border:2px solid #dedede;border-radius:12px;padding:14px 16px 14px 48px;position:relative}
+.mode>span::before{content:"";position:absolute;left:16px;top:17px;width:20px;height:20px;border-radius:50%;border:2px solid #9a9a9a;background:#fff;box-sizing:border-box}
+.mode input:checked+span{border-color:var(--lime-d);background:#f7fae6}
+.mode input:checked+span::before{border:6px solid var(--lime-d)}
+.mode input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
+.mode b{font-size:17px}
+.mode small{display:block;color:var(--mut);margin-top:4px;line-height:1.45}
+.warn{display:flex;gap:10px;align-items:flex-start;background:#fdf1df;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px;color:#6b3d00}
+.nsent{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;font-weight:600}
+.nsent .step{max-width:none}
+.nsent input{width:70px}
+.foot{display:flex;justify-content:flex-end;margin-top:16px}
 </style>
 <section id="v-export" class="view" hidden>
+ <div class="ex">
   <div class="head">
     <div><h1>Export der Lerndaten</h1>
-    <p class="lead">Filter wählen, Vorschau prüfen, exportieren. Demo-KPFs sind immer ausgeschlossen, die Regeln dafür stehen in den Einstellungen.</p></div>
-    <div class="btns">
-      <button class="pill" id="btn-exp" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Exportieren</button>
-      <button class="pill ghost" id="btn-zuw" type="button">Zuweisung exportieren</button>
-    </div>
-  </div>
-  <div class="ex-grid">
-    <div>
-      <div class="card">
-        <h2>Zeitraum <span class="new">neu</span></h2>
-        <div class="chips" id="presets" role="group" aria-label="Zeitraum-Vorlagen"></div>
-        <div class="row">
-          <div><label class="lab" for="from">Startdatum</label><input type="date" id="from"></div>
-          <div><label class="lab" for="to">Enddatum (inklusive)</label><input type="date" id="to"></div>
-        </div>
-        <p class="hint">Schuljahr = 01.08. bis 31.07., 1. Halbjahr bis 31.01., 2. Halbjahr ab 01.02.</p>
-      </div>
-      <div class="card">
-        <h2>Zuständigkeit und Ort</h2>
-        <div class="row">
-          <div><span class="lab">STB <span class="new">neu</span></span><div id="stb-wrap"></div></div>
-          <div><span class="lab" id="l-land">Bundesländer</span><div class="ms" id="ms-land"></div></div>
-          <div><span class="lab" id="l-city">Städte</span><div class="ms" id="ms-city"></div></div>
-          <div><span class="lab" id="l-kpf">KPFs / Schulen</span><div class="ms" id="ms-kpf"></div></div>
-        </div>
-        <p class="hint">Die Auswahl schränkt sich von links nach rechts ein: Es erscheinen nur Städte und KPFs, die zur gewählten STB und zu den gewählten Bundesländern passen.</p>
-      </div>
-      <div class="card">
-        <h2>Fach und Testreihe <span class="new">neu</span></h2>
-        <div class="row">
-          <div><label class="lab" for="fach">Fach</label><select id="fach"></select></div>
-          <div><label class="lab" for="kat">Testreihe (Kategorie)</label><select id="kat"></select></div>
-          <div><label class="lab" for="niv">Niveau</label><select id="niv"></select></div>
-        </div>
-        <p class="hint" id="reihe-txt"></p>
-      </div>
-      <div class="card">
-        <h2>Gültigkeit und Umfang <span class="new">neu</span></h2>
-        <label class="sw" style="margin-top:8px"><input type="checkbox" id="valid" checked><span></span><b id="valid-l">Nur gültige Tests</b></label>
-        <div class="row" style="align-items:end">
-          <div><label class="lab" for="minN">Nur Kinder mit mindestens n gültigen Tests in derselben Testreihe</label>
-            <div class="step"><button type="button" id="mndec" aria-label="Weniger">−</button><input type="number" id="minN" min="1" max="20" value="1"><button type="button" id="mninc" aria-label="Mehr">+</button></div></div>
-          <p class="hint" id="minN-txt" style="margin:0 0 8px"></p>
-        </div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="card">
-        <h2>Vorschau</h2>
-        <p class="small mut" id="pv-when" style="margin:0"></p>
-        <div class="stats" id="pv-stats"></div>
-        <div class="fun" id="pv-fun"></div>
-      </div>
-    </div>
+    <p class="lead">Verwendung und Filter wählen, dann exportieren. Immer ausgeschlossen: Demo-KPFs (<span id="demo-list"></span>) und Freitext-Einträge.</p></div>
+    <div class="btns"><button class="pill js-exp" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Exportieren</button></div>
   </div>
   <div class="card">
-    <h2>Erste Zeilen des Exports</h2>
-    <p class="small mut" id="pv-tab-note"></p>
-    <div class="scroll" id="pv-tab"></div>
+    <h2>Verwendung <span class="new">neu</span></h2>
+    <div class="modes" role="radiogroup" aria-label="Verwendung des Exports">
+      <label class="mode"><input type="radio" name="mode" value="extern" checked><span><b>Extern, pseudonymisiert</b><small>Für Stiftungen, Berichte und Partner. Kinder erscheinen nur mit Pseudonym (z. B. Kind 1F44A9), ohne Namen.</small></span></label>
+      <label class="mode"><input type="radio" name="mode" value="intern"><span><b>Intern, mit Klarnamen</b><small>Für die eigene Auswertung im Team. Vor- und Nachname stehen direkt im Export, eine Zuordnungstabelle ist nicht nötig.</small></span></label>
+    </div>
+    <div class="warn" id="mode-warn" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M9 1 17 16H1z M9 7v4 M9 13v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="mode-warn-t"></span></div>
   </div>
+  <div class="card">
+    <h2>Zeitraum <span class="new">neu</span></h2>
+    <div class="chips" id="presets" role="group" aria-label="Zeitraum-Vorlagen"></div>
+    <div class="row">
+      <div><label class="lab" for="from">Startdatum</label><input type="date" id="from"></div>
+      <div><label class="lab" for="to">Enddatum (inklusive)</label><input type="date" id="to"></div>
+    </div>
+    <p class="hint">Schuljahr = 01.08. bis 31.07., 1. Halbjahr bis 31.01., 2. Halbjahr ab 01.02.</p>
+  </div>
+  <div class="card">
+    <h2>Zuständigkeit und Ort</h2>
+    <div class="row">
+      <div><span class="lab">STB <span class="new">neu</span></span><div id="stb-wrap"></div></div>
+      <div><span class="lab" id="l-land">Bundesländer</span><div class="ms" id="ms-land"></div></div>
+      <div><span class="lab" id="l-city">Städte</span><div class="ms" id="ms-city"></div></div>
+      <div><span class="lab" id="l-kpf">KPFs / Schulen</span><div class="ms" id="ms-kpf"></div></div>
+    </div>
+    <p class="hint">Die Auswahl schränkt sich von links nach rechts ein: Es erscheinen nur Städte und KPFs, die zur gewählten STB und zu den gewählten Bundesländern passen.</p>
+  </div>
+  <div class="card">
+    <h2>Fach und Testreihe <span class="new">neu</span></h2>
+    <div class="row">
+      <div><label class="lab" for="fach">Fach</label><select id="fach"></select></div>
+      <div><label class="lab" for="kat">Testreihe (Kategorie)</label><select id="kat"></select></div>
+      <div><label class="lab" for="niv">Niveau</label><select id="niv"></select></div>
+    </div>
+    <p class="hint" id="reihe-txt"></p>
+  </div>
+  <div class="card">
+    <h2>Gültigkeit und Umfang <span class="new">neu</span></h2>
+    <label class="sw" style="margin-top:8px"><input type="checkbox" id="valid" checked><span></span><b id="valid-l">Nur gültige Tests</b></label>
+    <div class="nsent"><span>Nur Kinder mit mindestens</span><span class="step"><button type="button" id="mndec" aria-label="Weniger">−</button><input type="number" id="minN" min="1" max="20" value="1" aria-label="Mindestanzahl gültiger Tests"><button type="button" id="mninc" aria-label="Mehr">+</button></span><span>gültigen Tests in derselben Testreihe exportieren.</span></div>
+    <p class="hint">Gezählt werden die gültigen Tests im gewählten Zeitraum. Bei 1 werden alle Kinder exportiert.</p>
+  </div>
+  <div class="foot"><button class="pill js-exp" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Exportieren</button></div>
+ </div>
 </section>
 
 <style>
@@ -267,39 +251,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </div>
 </section>
 
-<style>
-.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.dchip{display:inline-flex;align-items:center;gap:6px;background:#f3f7dc;border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
-.dchip button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:16px}
-.addrow{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
-.addrow input{flex:1 1 200px}
-.sbtn{min-height:44px;border-radius:999px;border:2px solid var(--lime-d);background:#fff;color:#5d6d00;font-weight:700;padding:0 18px;cursor:pointer}
-</style>
-<section id="v-set" class="view" hidden>
-  <h1>CHANCENkurve Einstellungen</h1>
-  <p class="lead">Neue Regeln für saubere Daten. Sie gelten gleichermaßen für Export, Auswertung und kumulative Auswertung.</p>
-  <div class="card">
-    <h2>Demo- und Test-KPFs <span class="new">neu</span></h2>
-    <p class="small mut">Diese KPFs werden überall ausgeschlossen. Ein * am Ende steht für alle KPFs mit diesem Anfang, z. B. KEM_* für Kempen.</p>
-    <div class="dchips" id="demo-chips"></div>
-    <form class="addrow" id="demo-add"><label class="lab" for="demo-in" style="flex-basis:100%;margin:0">KPF oder Muster hinzufügen</label><input type="text" id="demo-in" placeholder="z. B. TEST_*" autocomplete="off"><button class="sbtn" type="submit">Hinzufügen</button></form>
-    <p class="hint" id="demo-hit"></p>
-  </div>
-  <div class="card">
-    <h2>Gültige Tests <span class="new">neu</span></h2>
-    <p class="small mut">Ein Test zählt als gültig, wenn die Zahl der bearbeiteten Aufgaben in diesem Bereich liegt.</p>
-    <div class="row" style="max-width:520px">
-      <div><label class="lab" for="cfg-min">Mindestens</label><input type="number" id="cfg-min" min="0" max="200"></div>
-      <div><label class="lab" for="cfg-max">Höchstens</label><input type="number" id="cfg-max" min="1" max="500"></div>
-    </div>
-  </div>
-  <div class="card">
-    <h2>STB-Zuordnung</h2>
-    <p class="small mut">Kommt in der echten Umsetzung aus der bestehenden Zuordnung im CHANCENcampus (STB → KPFs). In der Demo wird sie aus dem Städtekürzel abgeleitet.</p>
-    <div id="stb-tab"></div>
-  </div>
-</section>
-
 <section id="v-ph" class="view" hidden>
   <h1 id="ph-h"></h1>
   <div class="card"><p id="ph-t" style="margin:0"></p></div>
@@ -342,7 +293,7 @@ const stbOf=c=>Object.keys(STBMAP).find(k=>STBMAP[k].includes(c))||'Ohne STB';
 const isDemo=k=>CFG.demo.some(p=>p.endsWith('*')?k.startsWith(p.slice(0,-1)):k===p);
 const reason=r=>!r.isTest?'Freitext':isDemo(r.kpf)?'Demo-KPF':!(r.oa>=CFG.min)?'Zu wenige Antworten':r.oa>CFG.max?'Zu viele Antworten':'';
 
-let DATA=[],ROLE='admin',PRESETS=[];
+let DATA=[],ROLE='admin',PRESETS=[],NAMES=new Map(),MODE='extern';
 const F={preset:'',from:'',to:'',stb:'',land:new Set(),city:new Set(),kpf:new Set(),fach:'',kat:'',niv:'',valid:true,minN:1};
 const Q={preset:'',stb:'',city:'',tab:'inv'};
 
@@ -359,8 +310,10 @@ function synth(){
   const start=new Date(NOW.getFullYear()-(NOW.getMonth()>=7?1:2),8,8),end=new Date(+NOW-2*DAY),out=[];
   const fix=d=>{const m=d.getMonth(),dd=d.getDate();if((m===6&&dd>=8)||(m===7&&dd<25))d=new Date(d.getFullYear(),7,25+(R()*6|0));else if(m===11&&dd>=22)d=new Date(d.getFullYear()+1,0,8+(R()*5|0));const w=d.getDay();if(w===0)d=new Date(+d+DAY);if(w===6)d=new Date(+d+2*DAY);d.setHours(8+(R()*7|0),R()*60|0,0,0);return d};
   const blank={levumi_subject:'',levumi_level:'',levumi_math_category:'',levumi_overall_answered:'',levumi_correctly_answered:'',levumi_correctly_answered_percent:'',levumi_reading_accuracy:'',levumi_reading_speed_in_questions_per_minute:'',has_merged_data:'nein'};
+  const VN=['Lena','Emir','Mia','Noah','Elif','Ben','Sofia','Yusuf','Hannah','Luca','Amira','Finn','Zeynep','Jonas','Lea','Mohammed','Emma','Paul','Aylin','Leon','Marie','Ali','Nele','Mats','Defne','Tim','Lina','Arda','Clara','Milan','Sara','Elias','Ida','Kerem','Maja','Anton','Layla','Jannik','Nora','Can'];
+  const NN=['Becker','Yılmaz','Schulz','Kaya','Wagner','Nowak','Hoffmann','Demir','Krüger','Şahin','Lange','Kowalski','Richter','Öztürk','Wolf','Petrović','Braun','Aydın','Zimmermann','Popescu','Hartmann','Celik','Schröder','Ivanova','Neumann','Arslan','Koch','Haddad','Vogel','Novak'];
   for(let i=0;i<820;i++){
-    const uid=hx(64),kpf=wp(K),grade=wp([[2,3],[3,2],[4,2],[5,20],[6,40],[7,22],[8,8],[9,3]]),[fa,fc]=KQ[kpf]||[1,1];
+    const vn=VN[R()*VN.length|0],nn=NN[R()*NN.length|0],uid=hx(64),kpf=wp(K),grade=wp([[2,3],[3,2],[4,2],[5,20],[6,40],[7,22],[8,8],[9,3]]),[fa,fc]=KQ[kpf]||[1,1];
     const x=R(),subs=x<.45?['german','math']:x<.75?['math']:['german'],dupKid=R()<.012,abil=R()*.36-.18;
     for(const sb of subs){
       const s=wp(S.filter(z=>z.subj===sb).map(z=>[z,z.w])),nT=wp([[1,40],[2,21],[3,13],[4,11],[5,7],[6,4],[7,2],[8,2]]);
@@ -370,7 +323,7 @@ function synth(){
         if(q<.045*fa){oa=1+(R()*4|0);ca=R()*oa*.8|0;dur=.3+R()*3}
         else if(q<.045*fa+.03*fc){oa=61+(R()*170|0);ca=R()*9|0}
         else{oa=Math.max(5,Math.min(60,Math.round(s.oa+t*2+abil*20+(R()-.5)*14)));ca=Math.round(oa*Math.max(.08,Math.min(1,s.pc+abil+t*.035+(R()-.5)*.16)))}
-        const row={_id:hx(24),userID:uid,lessonID:s.les,exerciseID:s.ex,testNumber:++tn,date:fd(d),kpf,grade:String(grade),type:sb==='german'?'LEVUMIGERMAN':'LEVUMIMATH',answer:'',result:'true',levumi_subject:sb,levumi_level:s.lev,levumi_math_category:s.cat,levumi_overall_answered:String(oa),levumi_correctly_answered:String(ca),levumi_correctly_answered_percent:f2(ca/oa),levumi_reading_accuracy:f2(ca/oa*100),levumi_reading_speed_in_questions_per_minute:f2(oa/dur),has_merged_data:'nein'};
+        const row={_id:hx(24),userID:uid,lessonID:s.les,exerciseID:s.ex,testNumber:++tn,date:fd(d),kpf,grade:String(grade),type:sb==='german'?'LEVUMIGERMAN':'LEVUMIMATH',answer:'',result:'true',levumi_subject:sb,levumi_level:s.lev,levumi_math_category:s.cat,levumi_overall_answered:String(oa),levumi_correctly_answered:String(ca),levumi_correctly_answered_percent:f2(ca/oa),levumi_reading_accuracy:f2(ca/oa*100),levumi_reading_speed_in_questions_per_minute:f2(oa/dur),has_merged_data:'nein',vorname:vn,nachname:nn};
         out.push(row);
         if(dupKid&&t===0){const k=2+(R()*9|0);for(let j=0;j<k;j++)out.push({...row,_id:hx(24),testNumber:++tn})}
         if(prev&&R()<.03){const a=prev.testNumber;prev.testNumber=row.testNumber;row.testNumber=a}
@@ -378,7 +331,7 @@ function synth(){
         d=fix(new Date(+d+(R()<.04?0:(14+R()*50)*DAY)));
       }
     }
-    if(R()<.03)out.push({...blank,_id:hx(24),userID:uid,lessonID:hx(24),exerciseID:hx(24),testNumber:'1',date:fd(fix(new Date(+start+R()*(end-start)))),kpf,grade:String(grade),type:'FREITEXT',answer:'| Montag',result:'true'});
+    if(R()<.03)out.push({...blank,_id:hx(24),userID:uid,lessonID:hx(24),exerciseID:hx(24),testNumber:'1',date:fd(fix(new Date(+start+R()*(end-start)))),kpf,grade:String(grade),type:'FREITEXT',answer:'| Montag',result:'true',vorname:vn,nachname:nn});
   }
   return out;
 }
@@ -400,7 +353,7 @@ function norm(o){
   const subj=o.levumi_subject,isTest=String(o.type).toUpperCase()!=='FREITEXT'&&(subj==='german'||subj==='math');
   const fach=subj==='german'?'Deutsch':subj==='math'?'Mathe':'',kat=o.levumi_math_category||'',niv=o.levumi_level||'';
   const mo=dt.getMonth(),sy=mo>=7?dt.getFullYear():dt.getFullYear()-1,day=ymd(dt);
-  return {id:o._id||'',uid:o.userID||'',ps:'Kind '+(o.userID||'????').slice(0,4).toUpperCase(),ex:o.exerciseID||o.lessonID||'',tn:+o.testNumber||0,dt,day,ym:day.slice(0,7),sy,sj:`${sy}/${String(sy+1).slice(2)}`,hj:(mo>=7||mo===0)?1:2,kpf,cc,city:CITY[cc]?`${cc} · ${CITY[cc]}`:cc,land:landOf(cc),stb:stbOf(cc),grade:o.grade||'',isTest,fach,kat,niv,reihe:isTest?[fach,kat,niv].filter(Boolean).join(' · '):'Freitext',oa:num(o.levumi_overall_answered),ca:num(o.levumi_correctly_answered),speed:num(o.levumi_reading_speed_in_questions_per_minute),nr:'',nIn:0};
+  return {id:o._id||'',uid:o.userID||'',ps:'Kind '+(o.userID||'??????').slice(0,6).toUpperCase(),vn:o.vorname||(NAMES.get(o.userID)||[])[0]||'',nn:o.nachname||(NAMES.get(o.userID)||[])[1]||'',ex:o.exerciseID||o.lessonID||'',tn:+o.testNumber||0,dt,day,ym:day.slice(0,7),sy,sj:`${sy}/${String(sy+1).slice(2)}`,hj:(mo>=7||mo===0)?1:2,kpf,cc,city:CITY[cc]?`${cc} · ${CITY[cc]}`:cc,land:landOf(cc),stb:stbOf(cc),grade:o.grade||'',isTest,fach,kat,niv,reihe:isTest?[fach,kat,niv].filter(Boolean).join(' · '):'Freitext',oa:num(o.levumi_overall_answered),ca:num(o.levumi_correctly_answered),speed:num(o.levumi_reading_speed_in_questions_per_minute),nr:'',nIn:0};
 }
 const curSY=()=>NOW.getMonth()>=7?NOW.getFullYear():NOW.getFullYear()-1;
 function load(recs,src){
@@ -410,7 +363,7 @@ function load(recs,src){
   for(const a of groupBy(DATA.filter(r=>r.isTest),r=>r.uid+'|'+r.ex).values())a.forEach((r,i)=>r.chron=i+1);
   buildPresets();
   const cur=PRESETS.find(p=>p.id==='sj'+curSY())||PRESETS[0];
-  F.land.clear();F.city.clear();F.kpf.clear();Object.assign(F,{stb:'',fach:'',kat:'',niv:'',valid:true,minN:1});
+  F.land.clear();F.city.clear();F.kpf.clear();Object.assign(F,{stb:'',fach:'',kat:'',niv:'',valid:true,minN:1});MODE='extern';
   setPreset(cur.id);Q.preset=cur.id;Q.stb='';Q.city='';
   $('#src').textContent=src;
   render();
@@ -447,23 +400,22 @@ msInit('land',F.land);msInit('city',F.city);msInit('kpf',F.kpf);
 /* ---------- Export ---------- */
 const myStb=()=>ROLE==='admin'?F.stb:ROLE;
 function exportRun(){
-  const steps=[],stb=myStb();
-  let d=ROLE==='admin'?DATA:DATA.filter(r=>r.stb===ROLE);
-  steps.push([ROLE==='admin'?'Alle Datensätze':'Datensätze Ihrer KPFs',d.length,'']);
-  d=d.filter(r=>r.isTest);steps.push(['Nur Levumi-Tests',d.length,'ohne Freitext']);
-  d=d.filter(r=>!isDemo(r.kpf));steps.push(['Ohne Demo-KPFs',d.length,CFG.demo.join(', ')]);
-  d=d.filter(r=>inTime(r,F.from,F.to));steps.push(['Im Zeitraum',d.length,'']);
-  d=d.filter(r=>(!stb||r.stb===stb)&&(!F.land.size||F.land.has(r.land))&&(!F.city.size||F.city.has(r.city))&&(!F.kpf.size||F.kpf.has(r.kpf)));steps.push(['STB, Ort und KPF',d.length,'']);
-  d=d.filter(r=>(!F.fach||r.fach===F.fach)&&(!F.kat||r.kat===F.kat)&&(!F.niv||r.niv===F.niv));steps.push(['Fach und Testreihe',d.length,'']);
+  const stb=myStb();
+  let d=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&(ROLE==='admin'||r.stb===ROLE)&&inTime(r,F.from,F.to)&&(!stb||r.stb===stb)&&(!F.land.size||F.land.has(r.land))&&(!F.city.size||F.city.has(r.city))&&(!F.kpf.size||F.kpf.has(r.kpf))&&(!F.fach||r.fach===F.fach)&&(!F.kat||r.kat===F.kat)&&(!F.niv||r.niv===F.niv));
   for(const r of d){r.nr='';r.nIn=0}
   const g=groupBy(d.filter(r=>!reason(r)),r=>r.uid+'|'+r.ex);
   for(const a of g.values())a.forEach((r,i)=>{r.nr=i+1;r.nIn=a.length});
-  if(F.valid){d=d.filter(r=>!reason(r));steps.push(['Nur gültige Tests',d.length,`${CFG.min} bis ${CFG.max} Antworten`])}
-  if(F.minN>1){d=d.filter(r=>(g.get(r.uid+'|'+r.ex)?.length||0)>=F.minN);steps.push([`Mind. ${F.minN} gültige Tests je Kind und Testreihe`,d.length,''])}
-  return {d,steps,g};
+  if(F.valid)d=d.filter(r=>!reason(r));
+  if(F.minN>1)d=d.filter(r=>(g.get(r.uid+'|'+r.ex)?.length||0)>=F.minN);
+  return d;
 }
 function opts(sel,list,val,all){sel.innerHTML=`<option value="">${esc(all)}</option>`+list.map(v=>`<option${v===val?' selected':''}>${esc(v)}</option>`).join('')}
 function renderExport(){
+  $('#demo-list').textContent=CFG.demo.join(', ');
+  $$('input[name=mode]').forEach(i=>i.checked=i.value===MODE);
+  const hasNames=DATA.some(r=>r.vn);
+  $('#mode-warn').hidden=MODE!=='intern';
+  $('#mode-warn-t').textContent=hasNames?'Der Export enthält Namen von Kindern. Datei nur intern speichern und nicht weitergeben.':'Der Export enthält Namen von Kindern. In dieser Demo fehlen sie gerade: zusätzlich zur Lerndaten-CSV die Zuordnungs-CSV laden.';
   const stb=myStb(),pl=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&(!stb||r.stb===stb));
   if(ROLE==='admin'){
     if(!$('#stb'))$('#stb-wrap').innerHTML='<select id="stb" aria-label="STB"></select>';
@@ -477,37 +429,29 @@ function renderExport(){
   const nivs=F.fach?uniq(T.filter(r=>r.fach===F.fach&&(!F.kat||r.kat===F.kat)).map(r=>r.niv)):[];if(!nivs.includes(F.niv))F.niv='';
   opts($('#fach'),fachs,F.fach,'Alle Fächer');opts($('#kat'),kats,F.kat,F.fach==='Deutsch'?'Lesen (keine Kategorien)':'Alle Testreihen');opts($('#niv'),nivs,F.niv,'Alle Niveaus');
   $('#kat').disabled=F.fach!=='Mathe';$('#niv').disabled=!F.fach;
-  $('#reihe-txt').textContent=F.fach?'Auswahl: '+[F.fach,F.kat||(F.fach==='Mathe'?'alle Testreihen':''),F.niv||'alle Niveaus'].filter(Boolean).join(' · '):'Alle Fächer und Testreihen. Für Niveau zuerst ein Fach wählen.';
+  $('#reihe-txt').textContent=F.fach?'Auswahl: '+[F.fach,F.kat||(F.fach==='Mathe'?'alle Testreihen':''),F.niv||'alle Niveaus'].filter(Boolean).join(' · '):'Alle Fächer und Testreihen. Für das Niveau zuerst ein Fach wählen.';
   $('#presets').innerHTML=PRESETS.map(p=>`<button type="button" class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===F.preset}">${esc(p.label)}</button>`).join('');
   $('#from').value=F.from;$('#to').value=F.to;
   $('#valid').checked=F.valid;$('#valid-l').textContent=`Nur gültige Tests (${CFG.min} bis ${CFG.max} bearbeitete Aufgaben)`;
   $('#minN').value=F.minN;
-  const {d,steps}=exportRun();
-  $('#minN-txt').textContent=F.minN>1?`Kinder mit weniger als ${F.minN} gültigen Tests in einer Testreihe fallen für diese Reihe heraus.`:'1 = alle Kinder.';
-  const p=PRESETS.find(x=>x.id===F.preset);
-  $('#pv-when').textContent=(p?p.label:'Eigener Zeitraum')+(F.from||F.to?` · ${dde(F.from)||'…'} bis ${dde(F.to)||'…'}`:'');
-  const st=[[d.length,'Tests'],[new Set(d.map(r=>r.uid)).size,'Kinder'],[new Set(d.map(r=>r.kpf)).size,'KPFs'],[new Set(d.map(r=>r.ex)).size,'Testreihen']];
-  $('#pv-stats').innerHTML=st.map(s=>`<div class="stat"><b>${nf(s[0])}</b><span>${s[1]}</span></div>`).join('');
-  const top=steps[0][1]||1;
-  $('#pv-fun').innerHTML=steps.map((s,i)=>{const diff=i?steps[i-1][1]-s[1]:0;return `<div class="fr"><span>${esc(s[0])}${s[2]?` <small class="mut">(${esc(s[2])})</small>`:''}</span><b>${nf(s[1])}${diff?` <em>−${nf(diff)}</em>`:''}</b><div class="bar"><i style="width:${Math.max(.5,s[1]/top*100)}%"></i></div></div>`}).join('');
-  const rows=[...d].sort((a,b)=>a.kpf.localeCompare(b.kpf)||a.ps.localeCompare(b.ps)||a.reihe.localeCompare(b.reihe)||a.dt-b.dt).slice(0,12);
-  $('#pv-tab-note').textContent=d.length?`${nf(Math.min(12,d.length))} von ${nf(d.length)} Zeilen. Der Export enthält zusätzlich Schuljahr, Halbjahr, Bundesland, STB und Ausschlussgrund.`:'Mit diesen Filtern bleiben keine Tests übrig.';
-  $('#pv-tab').innerHTML=d.length?`<table class="ptab"><thead><tr><th>Datum</th><th>KPF</th><th>Kind</th><th class="n">Kl.</th><th>Testreihe</th><th class="n">Nr.</th><th class="n">Bearb.</th><th class="n">Richtig</th><th class="n">% richtig</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const re=reason(r);return `<tr><td>${dde(r.day)}</td><td>${esc(r.kpf)}</td><td>${esc(r.ps)}</td><td class="n">${esc(r.grade)}</td><td>${esc(r.reihe)}</td><td class="n">${r.nr||'–'}</td><td class="n">${isNaN(r.oa)?'–':r.oa}</td><td class="n">${isNaN(r.ca)?'–':r.ca}</td><td class="n">${r.oa>0?pf(r.ca/r.oa,0):'–'}</td><td><span class="badge${re?' bad':''}">${esc(re||'gültig')}</span></td></tr>`}).join('')}</tbody></table>`:'';
 }
-const COLS=[['_id',r=>r.id],['userID',r=>r.uid],['pseudonym',r=>r.ps],['datum',r=>`${r.day} ${pad(r.dt.getHours())}:${pad(r.dt.getMinutes())}`],['schuljahr',r=>r.sj],['halbjahr',r=>r.hj],['bundesland',r=>r.land],['stadt',r=>r.cc],['kpf',r=>r.kpf],['stb',r=>r.stb],['klasse',r=>r.grade],['fach',r=>r.fach],['kategorie',r=>r.kat],['niveau',r=>r.niv],['testreihe',r=>r.reihe],['test_nr_in_reihe',r=>r.nr],['anzahl_tests_in_reihe',r=>r.nIn||''],['bearbeitet',r=>isNaN(r.oa)?'':r.oa],['richtig',r=>isNaN(r.ca)?'':r.ca],['prozent_richtig',r=>r.oa>0?(r.ca/r.oa*100).toFixed(1).replace('.',','):''],['aufgaben_pro_minute',r=>isNaN(r.speed)?'':r.speed.toFixed(2).replace('.',',')],['gueltig',r=>reason(r)?'nein':'ja'],['ausschlussgrund',r=>reason(r)]];
+const COLS=[['datum',r=>`${r.day} ${pad(r.dt.getHours())}:${pad(r.dt.getMinutes())}`],['schuljahr',r=>r.sj],['halbjahr',r=>r.hj],['bundesland',r=>r.land],['stadt',r=>r.cc],['kpf',r=>r.kpf],['stb',r=>r.stb],['klasse',r=>r.grade],['fach',r=>r.fach],['kategorie',r=>r.kat],['niveau',r=>r.niv],['testreihe',r=>r.reihe],['test_nr_in_reihe',r=>r.nr],['anzahl_tests_in_reihe',r=>r.nIn||''],['bearbeitet',r=>isNaN(r.oa)?'':r.oa],['richtig',r=>isNaN(r.ca)?'':r.ca],['prozent_richtig',r=>r.oa>0?(r.ca/r.oa*100).toFixed(1).replace('.',','):''],['aufgaben_pro_minute',r=>isNaN(r.speed)?'':r.speed.toFixed(2).replace('.',',')],['gueltig',r=>reason(r)?'nein':'ja'],['ausschlussgrund',r=>reason(r)]];
+const colsFor=m=>[['_id',r=>r.id],['userID',r=>r.uid],['pseudonym',r=>r.ps],...(m==='intern'?[['vorname',r=>r.vn],['nachname',r=>r.nn]]:[]),...COLS];
 const cell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function modal(h,body,btns){$('#m-h').textContent=h;$('#m-b').innerHTML=body;$('#m-btns').innerHTML=btns.map((b,i)=>`<button type="button" class="pill${i?' ghost':''}" data-i="${i}">${esc(b[0])}</button>`).join('');$('#m-btns').onclick=e=>{const b=btns[+e.target.closest('button')?.dataset.i];if(b)b[1]()};$('#modal').hidden=false;$('#m-btns button')?.focus()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
-$('#btn-exp').addEventListener('click',()=>{
-  const {d}=exportRun(),rows=[...d].sort((a,b)=>a.kpf.localeCompare(b.kpf)||a.uid.localeCompare(b.uid)||a.reihe.localeCompare(b.reihe)||a.dt-b.dt);
-  const csv=[COLS.map(c=>c[0]).join(';'),...rows.map(r=>COLS.map(c=>cell(c[1](r))).join(';'))].join('\r\n');
-  const p=PRESETS.find(x=>x.id===F.preset),name=`lerndaten_${(p?p.label:'zeitraum').toLowerCase().replace(/[^a-z0-9äöü]+/g,'-')}_${TODAY}.csv`;
-  modal('Export bereit',`<p><b>${nf(rows.length)} Zeilen</b>, ${COLS.length} Spalten · <span class="mut">${esc(name)}</span></p><p class="small mut">Semikolon-getrennt, Dezimalkomma, UTF-8 – öffnet direkt in Excel. Falls der Download nicht startet: Inhalt kopieren.</p><p class="small" id="m-msg" role="status"></p>`,[
-    ['Herunterladen',()=>{if(DL){DL.save({filename:name,data:'\uFEFF'+csv}).then(()=>$('#m-msg').textContent='Gespeichert.',e=>$('#m-msg').textContent=e&&e.code==='declined'?'Abgebrochen.':'Download hier nicht möglich, bitte kopieren.');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();$('#m-msg').textContent='Download gestartet (falls der Browser es erlaubt).'}catch(e){$('#m-msg').textContent='Download nicht möglich.'}}],
+function doExport(){
+  const cols=colsFor(MODE),rows=[...exportRun()].sort((a,b)=>a.kpf.localeCompare(b.kpf)||a.uid.localeCompare(b.uid)||a.reihe.localeCompare(b.reihe)||a.dt-b.dt);
+  const csv=[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>cell(c[1](r))).join(';'))].join('\r\n');
+  const p=PRESETS.find(x=>x.id===F.preset),name=`lerndaten_${MODE}_${(p?p.label:'zeitraum').toLowerCase().replace(/[^a-z0-9äöü]+/g,'-')}_${TODAY}.csv`;
+  const kids=new Set(rows.map(r=>r.uid)).size;
+  modal(MODE==='intern'?'Interner Export bereit':'Externer Export bereit',`<p><b>${nf(rows.length)} Tests</b> von ${nf(kids)} Kindern, ${cols.length} Spalten<br><span class="small mut">${esc(name)}</span></p>${MODE==='intern'?'<p class="warn" style="margin-top:0">Enthält Vor- und Nachnamen. Nur intern verwenden, nicht weitergeben.</p>':'<p class="small">Ohne Namen, Kinder nur mit Pseudonym.</p>'}<p class="small mut">Semikolon-getrennt, Dezimalkomma, UTF-8, öffnet direkt in Excel.</p><p class="small" id="m-msg" role="status"></p>`,[
+    ['Herunterladen',()=>{if(DL){DL.save({filename:name,data:'﻿'+csv}).then(()=>$('#m-msg').textContent='Gespeichert.',e=>$('#m-msg').textContent=e&&e.code==='declined'?'Abgebrochen.':'Download hier nicht möglich, bitte kopieren.');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();$('#m-msg').textContent='Download gestartet.'}catch(e){$('#m-msg').textContent='Download nicht möglich, bitte kopieren.'}}],
     ['CSV kopieren',()=>{navigator.clipboard.writeText(csv).then(()=>$('#m-msg').textContent='In die Zwischenablage kopiert.',()=>$('#m-msg').textContent='Kopieren wurde vom Browser blockiert.')}],
     ['Schließen',()=>$('#modal').hidden=true]]);
-});
-$('#btn-zuw').addEventListener('click',()=>modal('Zuweisung exportieren','<p>Künftig eine Zeile pro Kind (Pseudonym → Vorname, Nachname, KPF) statt eine Zeile pro Test. Es gelten dieselben Filter wie beim Export. STBs erhalten nur Kinder ihrer KPFs.</p><p class="small mut">Die Demo enthält keine Klarnamen.</p>',[['Schließen',()=>$('#modal').hidden=true]]));
+}
+$$('.js-exp').forEach(b=>b.addEventListener('click',doExport));
+$$('input[name=mode]').forEach(i=>i.addEventListener('change',e=>{MODE=e.target.value;render()}));
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){setPreset(b.dataset.p);render()}});
 for(const id of ['from','to'])$('#'+id).addEventListener('change',e=>{F[id]=e.target.value;F.preset=(PRESETS.find(p=>p.from===F.from&&p.to===F.to)||{}).id||'';render()});
 $('#stb-wrap').addEventListener('change',e=>{if(e.target.id==='stb'){F.stb=e.target.value;render()}});
@@ -517,7 +461,7 @@ $('#niv').addEventListener('change',e=>{F.niv=e.target.value;render()});
 $('#valid').addEventListener('change',e=>{F.valid=e.target.checked;render()});
 const setN=v=>{F.minN=Math.max(1,Math.min(20,Math.round(+v)||1));render()};
 $('#minN').addEventListener('change',e=>setN(e.target.value));
-$("#mndec").addEventListener('click',()=>setN(F.minN-1));$("#mninc").addEventListener('click',()=>setN(F.minN+1));
+$('#mndec').addEventListener('click',()=>setN(F.minN-1));$('#mninc').addEventListener('click',()=>setN(F.minN+1));
 
 /* ---------- Datenqualität ---------- */
 function hbars(items,max){return items.map(x=>`<div class="hb" data-tip="${esc(x.tip||'')}"><span>${esc(x.l)}${x.flag?' <span class="flag">auffällig</span>':''}</span><span class="t"><i class="${x.flag?'or':''}" style="width:${max?Math.max(1,x.v/max*100):0}%"></i></span><span class="v">${x.txt}</span></div>`).join('')||'<p class="small mut">Keine Daten im Zeitraum.</p>'}
@@ -566,14 +510,13 @@ function renderDQ(){
   $('#nt-h').textContent=cnt.length?`${pf(ge2/cnt.length,0)} haben mindestens 2 Tests in einer Reihe`:'Tests je Kind und Testreihe';
   $('#nt-bars').innerHTML=hbars(NB.map(b=>({...b,txt:`${nf(b.v)} <small>${pf(cnt.length?b.v/cnt.length:NaN,0)}</small>`,tip:`${b.l}: ${b.v} Kombinationen Kind × Testreihe`})),Math.max(...NB.map(b=>b.v)));
   // Auffälligkeiten
-  const ord=T.filter(r=>r.tn!==r.chron&&!r.dup),gr=[...groupBy(DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&scope(r)),r=>r.uid).values()].filter(a=>new Set(a.map(r=>r.sy)).size>1&&new Set(a.map(r=>r.grade)).size===1);
+  const ord=T.filter(r=>r.tn!==r.chron&&!r.dup);
   const dg=T.filter(r=>r.dupN>0);
   const TABS={
     inv:['Ungültige Tests',few.length+many.length,'Tests außerhalb von '+CFG.min+' bis '+CFG.max+' Antworten. Gehäuft an einer Schule: Lernkräfte zur Testdurchführung ansprechen.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Bearbeitet',r=>r.oa,1],['Richtig',r=>r.ca,1],['Grund',r=>reason(r)]],[...few,...many].sort((a,b)=>b.dt-a.dt))],
     dup:['Doppelt gespeichert',dg.length,'Gleiches Kind, gleiche Testreihe, gleiche Minute, gleiche Werte. Vermutlich ein Speicherfehler: an die Technik geben.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Zusätzliche Kopien',r=>r.dupN,1],['Bearb./richtig',r=>`${r.oa} / ${r.ca}`]],dg.sort((a,b)=>b.dupN-a.dupN))],
     inact:['Lange ohne Test',inact.length,'Kinder mit gültigem Test im laufenden Schuljahr, deren letzter Test mehr als 8 Wochen zurückliegt. Ggf. Nachtestung anstoßen.',()=>tbl([['Kind',x=>x.r.ps],['KPF',x=>x.r.kpf],['Letzter Test',x=>dde(x.r.day)],['Tage seitdem',x=>nf(x.days),1],['Gültige Tests',x=>x.n,1]],inact)],
-    ord:['Testnummer falsch',ord.length,'Die testNumber aus dem Export passt nicht zur zeitlichen Reihenfolge. Der neue Export nummeriert deshalb selbst nach Datum.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Nr. im Export',r=>r.tn,1],['Nr. nach Datum',r=>r.chron,1]],ord.sort((a,b)=>b.dt-a.dt))],
-    grade:['Klasse unverändert',gr.length,'Kinder mit Tests in zwei Schuljahren, aber nur einer Klassenstufe. Die Klasse wird offenbar nicht je Test gespeichert.',()=>tbl([['Kind',a=>a[0].ps],['KPF',a=>a[a.length-1].kpf],['Klasse im Export',a=>a[0].grade,1],['Schuljahre mit Tests',a=>uniq(a.map(r=>r.sj)).join(', ')]],gr)]};
+    ord:['Testnummer falsch',ord.length,'Die testNumber aus dem Export passt nicht zur zeitlichen Reihenfolge. Der neue Export nummeriert deshalb selbst nach Datum.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Nr. im Export',r=>r.tn,1],['Nr. nach Datum',r=>r.chron,1]],ord.sort((a,b)=>b.dt-a.dt))]};
   if(!TABS[Q.tab])Q.tab='inv';
   $('#dq-tabs').innerHTML=Object.entries(TABS).map(([k,t])=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${k===Q.tab}">${esc(t[0])} · ${nf(t[1])}</button>`).join('');
   $('#dq-tabnote').textContent=TABS[Q.tab][2];
@@ -584,37 +527,26 @@ $('#q-preset').addEventListener('change',e=>{Q.preset=e.target.value;renderDQ()}
 $('#q-stb').addEventListener('change',e=>{Q.stb=e.target.value;renderDQ()});
 $('#q-city').addEventListener('change',e=>{Q.city=e.target.value;renderDQ()});
 
-/* ---------- Einstellungen ---------- */
-function renderSet(){
-  $('#demo-chips').innerHTML=CFG.demo.map((p,i)=>`<span class="dchip">${esc(p)}<button type="button" data-i="${i}" aria-label="${esc(p)} entfernen">×</button></span>`).join('')||'<span class="small mut">Keine Einträge</span>';
-  const hit=DATA.filter(r=>isDemo(r.kpf));
-  $('#demo-hit').textContent=`Trifft im geladenen Datensatz ${nf(new Set(hit.map(r=>r.kpf)).size)} KPFs mit ${nf(hit.length)} Einträgen${hit.length?': '+uniq(hit.map(r=>r.kpf)).join(', '):''}.`;
-  $('#cfg-min').value=CFG.min;$('#cfg-max').value=CFG.max;
-  const used=uniq(DATA.map(r=>r.cc));
-  $('#stb-tab').innerHTML=tbl([['STB',x=>x[0]],['Städte (Kürzel)',x=>x[1].join(', ')]],[...Object.entries(STBMAP),['Ohne STB',used.filter(c=>stbOf(c)==='Ohne STB')]]);
-}
-$('#demo-chips').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){CFG.demo.splice(+b.dataset.i,1);render()}});
-$('#demo-add').addEventListener('submit',e=>{e.preventDefault();const v=$('#demo-in').value.trim().toUpperCase();if(v&&!CFG.demo.includes(v))CFG.demo.push(v);$('#demo-in').value='';render()});
-$('#cfg-min').addEventListener('change',e=>{CFG.min=Math.max(0,+e.target.value||0);render()});
-$('#cfg-max').addEventListener('change',e=>{CFG.max=Math.max(CFG.min,+e.target.value||CFG.min);render()});
-
 /* ---------- Navigation, Rolle, Laden ---------- */
-const ADMIN=['datenqualitaet','einstellungen'];
+const ADMIN=['datenqualitaet'];
 let VIEW='export';
 function route(){
   let h=location.hash.slice(1)||'export';
-  if(!['auswertung','kumulativ','export','datenqualitaet','einstellungen'].includes(h))h='export';
+  if(!['export','datenqualitaet'].includes(h))h='export';
   VIEW=h;$$('.view').forEach(v=>v.hidden=true);
   $$('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(ADMIN.includes(h)&&ROLE!=='admin'){$('#ph-h').textContent='Kein Zugriff';$('#ph-t').textContent='Diese Seite ist nur für Admins sichtbar.';$('#v-ph').hidden=false;return}
-  if(h==='auswertung'||h==='kumulativ'){$('#ph-h').textContent=h==='kumulativ'?'Kumulative Auswertung':'Auswertung';$('#ph-t').textContent='Nicht Teil dieser Demo. Die neuen Regeln (Demo-KPFs ausschließen, nur gültige Tests, STB sieht nur eigene KPFs) gelten hier genauso.';$('#v-ph').hidden=false;return}
-  $({export:'#v-export',datenqualitaet:'#v-dq',einstellungen:'#v-set'}[h]).hidden=false;render();
+  $({export:'#v-export',datenqualitaet:'#v-dq'}[h]).hidden=false;render();
 }
-function render(){if(!DATA.length)return;if(VIEW==='export')renderExport();else if(VIEW==='datenqualitaet'&&ROLE==='admin')renderDQ();else if(VIEW==='einstellungen'&&ROLE==='admin')renderSet()}
+function render(){if(!DATA.length)return;if(VIEW==='export')renderExport();else if(VIEW==='datenqualitaet'&&ROLE==='admin')renderDQ()}
 addEventListener('hashchange',route);
 $('#role').innerHTML='<option value="admin">Admin (Projektleitung)</option>'+Object.keys(STBMAP).map(s=>`<option>${esc(s)}</option>`).join('');
 $('#role').addEventListener('change',e=>{ROLE=e.target.value;F.stb='';F.land.clear();F.city.clear();F.kpf.clear();$$('#nav [data-admin]').forEach(a=>a.hidden=ROLE!=='admin');$('#stb-wrap').innerHTML='';if(ADMIN.includes(VIEW)&&ROLE!=='admin')location.hash='#export';route()});
-$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const {h,rows}=parseCSV(String(rd.result));if(!h.includes('levumi_subject')||!h.includes('kpf')){modal('Falsche Datei','<p>Bitte den Lerndaten-Export laden (Spalten wie kpf, levumi_subject, levumi_overall_answered). Die Zuordnungsdatei mit Namen wird nicht gebraucht.</p>',[['Schließen',()=>$('#modal').hidden=true]]);return}load(rows,`${f.name} · ${nf(rows.length)} Zeilen`)};rd.readAsText(f,'utf-8');e.target.value=''});
+$('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let lern=null,zuo=null,ln='';
+  for(const f of fs){const {h,rows}=parseCSV(await f.text());if(h.includes('levumi_subject')&&h.includes('kpf')){lern=rows;ln=f.name}else if(h.includes('hash')&&h.includes('vorname'))zuo=rows}
+  if(!lern){modal('Lerndaten fehlen','<p>Bitte die Lerndaten-CSV laden (Spalten wie kpf, levumi_subject, levumi_overall_answered). Die Zuordnungs-CSV kann zusätzlich mit ausgewählt werden, dann stehen im internen Export Klarnamen.</p>',[['Schließen',()=>$('#modal').hidden=true]]);return}
+  NAMES=new Map();if(zuo)for(const r of zuo)if(r.hash&&!NAMES.has(r.hash))NAMES.set(r.hash,[(r.vorname||'').trim(),(r.nachname||'').trim()]);
+  load(lern,`${ln} · ${nf(lern.length)} Zeilen${zuo?' · mit Zuordnung (Namen)':' · ohne Namen'}`)});
 const tip=$('#tip');
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');if(!t||!t.dataset.tip){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(e.clientY+16)+'px'});
 load(synth(),'Beispieldaten (erfunden)');
