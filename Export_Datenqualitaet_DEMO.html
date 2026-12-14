@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHANCENkurve Demo: Export und Datenqualität</title>
+<meta name="claude:search" content="Klickbarer Prototyp für die Lerndaten-Seiten einer Lernförder-Plattform: ein Exportbereich mit Filtern nach Zeitraum, Zuständigkeit, Ort, Fach und Testreihe samt Live-Vorschau, dazu eine nur für Admins sichtbare Seite zur Datenqualität mit Kennzahlen, Balkendiagrammen und Listen auffälliger Tests. Grüne Seitenleiste, weiße Karten und orange Knöpfe wie in einer Web-App. Läuft mit erfundenen Beispieldaten oder einer lokal geladenen CSV-Datei.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--lime:#afca00;--lime-d:#8fa600;--or:#e28807;--teal:#00897a;--ink:#1f2328;--mut:#5c6370;--bg:#f2f2f2;--card:#fff;--line:#e5e5e5;--soft:#f5f5f5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:700}
+p{margin:0 0 10px}.mut{color:var(--mut)}small,.small{font-size:13px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+aside{background:var(--lime);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px 22px;font-weight:800;line-height:.95}
+.brand b{display:block;font-size:27px;letter-spacing:.01em}.brand span{font-size:25px;font-weight:600}
+.sect{font-weight:800;padding:6px 20px 8px;font-size:15px}
+nav a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:10px 20px;min-height:44px;font-weight:500}
+nav a::before{content:"›";font-size:22px;line-height:1;margin-top:-3px}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:rgba(255,255,255,.22);font-weight:700}
+nav i{font-style:normal;font-size:12px;font-weight:700;background:#fff;color:var(--lime-d);border-radius:999px;padding:1px 8px;margin-left:auto}
+.who{margin-top:auto;padding:16px 20px 0}
+.who label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.who select{width:100%;min-height:44px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;padding:6px 14px;font-weight:600}
+.who option{color:var(--ink)}
+.ver{padding:14px 20px 0;font-size:13px;opacity:.9}
+main{padding:0 clamp(16px,3vw,36px) 48px}
+.demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#fff8e8;border-bottom:1px solid #f1dcae;margin:0 calc(-1*clamp(16px,3vw,36px)) 24px;padding:10px clamp(16px,3vw,36px);font-size:14px}
+.demobar strong{font-weight:700}
+.lbtn{display:inline-flex;align-items:center;min-height:40px;border:2px solid var(--or);color:#9a5a00;border-radius:999px;padding:4px 16px;font-weight:700;cursor:pointer;background:#fff}
+.lbtn:focus-within{outline:3px solid var(--or);outline-offset:2px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:14px 0 10px}.brand{padding-bottom:10px}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap;flex:none}.who{display:flex;gap:10px;align-items:center;padding-top:8px}.who label{margin:0;flex:none}.who select{flex:1 1 auto;width:auto}.ver{display:none}}
+</style>
+<div class="app">
+<aside>
+  <div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="#fff"><circle cx="27" cy="27" r="11"/><circle cx="27" cy="6" r="4"/><circle cx="27" cy="48" r="4"/><circle cx="6" cy="27" r="4"/><circle cx="48" cy="27" r="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="42" cy="12" r="3.5"/><circle cx="12" cy="42" r="3.5"/><circle cx="42" cy="42" r="3.5"/></g><circle cx="27" cy="27" r="6" fill="#afca00"/></svg><div><b>CHANCEN</b><span>campus</span></div></div>
+  <div class="sect">CHANCENkurve</div>
+  <nav id="nav">
+    <a href="#auswertung">Auswertung</a>
+    <a href="#kumulativ">Kumulative Auswertung</a>
+    <a href="#export">Export</a>
+    <a href="#datenqualitaet" data-admin>Datenqualität <i>Admin</i></a>
+    <a href="#einstellungen" data-admin>CHANCENkurve Einstellungen</a>
+  </nav>
+  <div class="who"><label for="role">Angemeldet als (Demo)</label><select id="role"></select></div>
+  <div class="ver">Prototyp · keine echte Datenverbindung</div>
+</aside>
+
+<main>
+<div class="demobar">
+  <span><strong>Demo</strong> · <span id="src">Beispieldaten (erfunden)</span></span>
+  <label class="lbtn">Eigenen Lerndaten-Export laden<input type="file" id="file" accept=".csv,text/csv" hidden></label>
+  <span class="mut">Die Datei wird nur in diesem Browser gelesen, nichts wird hochgeladen.</span>
+</div>
+
+<style>
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.lead{max-width:62ch;color:#3a3f46}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:600;cursor:pointer;min-height:44px;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+.pill:hover{background:#cc7a05}
+.pill.ghost{background:#fff;color:#9a5a00;border:2px solid var(--or)}
+.card{background:var(--card);border-radius:14px;padding:20px 22px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 20px;align-items:start}
+.ex-grid .side{position:sticky;top:16px}
+@media(max-width:1180px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-grid .side{position:static}}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:12px}
+.lab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+select,input[type=date],input[type=number],input[type=text],input[type=search]{width:100%;min-height:44px;border:0;border-bottom:1px solid #c9c9c9;background:var(--soft);border-radius:6px 6px 0 0;padding:8px 10px}
+select:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid #cfd99a;background:#fff;border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#fff;font-weight:700}
+.new{display:inline-block;font-size:12px;font-weight:700;color:var(--lime-d);border:1.5px solid var(--lime);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.ms{position:relative}
+.msb{width:100%;min-height:44px;text-align:left;border:0;border-bottom:1px solid #c9c9c9;background:var(--soft) no-repeat right 12px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E");border-radius:6px 6px 0 0;padding:8px 32px 8px 10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msp{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:10px;min-width:240px}
+.msl{max-height:260px;overflow:auto;margin:8px 0}
+.msl label{display:flex;gap:10px;align-items:center;min-height:40px;padding:0 6px;border-radius:6px;cursor:pointer;font-size:15px}
+.msl label:hover{background:var(--soft)}
+.msl input{width:18px;height:18px;accent-color:var(--lime-d)}
+.msf{display:flex;justify-content:space-between;gap:8px}
+.msf button,.lnk{background:none;border:0;color:#8a5000;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px;font-size:14px}
+.locked{min-height:44px;display:flex;align-items:center;gap:8px;background:#f3f7dc;border-radius:6px;padding:8px 12px;font-weight:600}
+.sw{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px}
+.sw input{position:absolute;opacity:0}
+.sw span{flex:none;width:46px;height:26px;border-radius:999px;background:#c9c9c9;position:relative;transition:background .15s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked+span{background:var(--lime-d)}.sw input:checked+span::after{left:23px}
+.sw input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
+.step{display:flex;align-items:center;gap:6px;max-width:220px}
+.step button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--lime-d);background:#fff;font-size:22px;font-weight:700;color:var(--lime-d);cursor:pointer}
+.step input{text-align:center;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.stat b{display:block;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800}
+.stat span{font-size:13px;color:var(--mut);font-weight:600}
+.fun{margin-top:16px;display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.fr .bar{grid-column:1/-1;height:10px;background:#eee;border-radius:5px;overflow:hidden}
+.fr .bar i{display:block;height:100%;background:var(--teal);border-radius:0 5px 5px 0}
+.fr b{font-variant-numeric:tabular-nums}
+.fr em{font-style:normal;color:#9a5a00;font-size:13px}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.ptab th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+.ptab td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7f4f2;color:#00665b}
+.badge.bad{background:#fdeedb;color:#8a4d00}
+</style>
+<section id="v-export" class="view" hidden>
+  <div class="head">
+    <div><h1>Export der Lerndaten</h1>
+    <p class="lead">Filter wählen, Vorschau prüfen, exportieren. Demo-KPFs sind immer ausgeschlossen, die Regeln dafür stehen in den Einstellungen.</p></div>
+    <div class="btns">
+      <button class="pill" id="btn-exp" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Exportieren</button>
+      <button class="pill ghost" id="btn-zuw" type="button">Zuweisung exportieren</button>
+    </div>
+  </div>
+  <div class="ex-grid">
+    <div>
+      <div class="card">
+        <h2>Zeitraum <span class="new">neu</span></h2>
+        <div class="chips" id="presets" role="group" aria-label="Zeitraum-Vorlagen"></div>
+        <div class="row">
+          <div><label class="lab" for="from">Startdatum</label><input type="date" id="from"></div>
+          <div><label class="lab" for="to">Enddatum (inklusive)</label><input type="date" id="to"></div>
+        </div>
+        <p class="hint">Schuljahr = 01.08. bis 31.07., 1. Halbjahr bis 31.01., 2. Halbjahr ab 01.02.</p>
+      </div>
+      <div class="card">
+        <h2>Zuständigkeit und Ort</h2>
+        <div class="row">
+          <div><span class="lab">STB <span class="new">neu</span></span><div id="stb-wrap"></div></div>
+          <div><span class="lab" id="l-land">Bundesländer</span><div class="ms" id="ms-land"></div></div>
+          <div><span class="lab" id="l-city">Städte</span><div class="ms" id="ms-city"></div></div>
+          <div><span class="lab" id="l-kpf">KPFs / Schulen</span><div class="ms" id="ms-kpf"></div></div>
+        </div>
+        <p class="hint">Die Auswahl schränkt sich von links nach rechts ein: Es erscheinen nur Städte und KPFs, die zur gewählten STB und zu den gewählten Bundesländern passen.</p>
+      </div>
+      <div class="card">
+        <h2>Fach und Testreihe <span class="new">neu</span></h2>
+        <div class="row">
+          <div><label class="lab" for="fach">Fach</label><select id="fach"></select></div>
+          <div><label class="lab" for="kat">Testreihe (Kategorie)</label><select id="kat"></select></div>
+          <div><label class="lab" for="niv">Niveau</label><select id="niv"></select></div>
+        </div>
+        <p class="hint" id="reihe-txt"></p>
+      </div>
+      <div class="card">
+        <h2>Gültigkeit und Umfang <span class="new">neu</span></h2>
+        <label class="sw" style="margin-top:8px"><input type="checkbox" id="valid" checked><span></span><b id="valid-l">Nur gültige Tests</b></label>
+        <div class="row" style="align-items:end">
+          <div><label class="lab" for="minN">Nur Kinder mit mindestens n gültigen Tests in derselben Testreihe</label>
+            <div class="step"><button type="button" id="mndec" aria-label="Weniger">−</button><input type="number" id="minN" min="1" max="20" value="1"><button type="button" id="mninc" aria-label="Mehr">+</button></div></div>
+          <p class="hint" id="minN-txt" style="margin:0 0 8px"></p>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>Vorschau</h2>
+        <p class="small mut" id="pv-when" style="margin:0"></p>
+        <div class="stats" id="pv-stats"></div>
+        <div class="fun" id="pv-fun"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Erste Zeilen des Exports</h2>
+    <p class="small mut" id="pv-tab-note"></p>
+    <div class="scroll" id="pv-tab"></div>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+.tile{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tile b{display:block;font-size:clamp(26px,2.6vw,34px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-weight:700;font-size:14px;margin-top:6px}
+.tile small{display:block;color:var(--mut);line-height:1.35;margin-top:2px}
+.tile.warn{box-shadow:inset 4px 0 0 var(--or),0 1px 2px rgba(0,0,0,.06)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 16px}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(92px,auto);gap:10px;align-items:center;font-size:14px;min-height:30px}
+.hb .t{height:18px;background:#f0f0f0;border-radius:0 4px 4px 0}
+.hb .t i{display:block;height:100%;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}
+.hb .t i.or{background:var(--or)}
+.hb .v{font-variant-numeric:tabular-nums;font-weight:600}
+.hb .v small{font-weight:500;color:var(--mut)}
+.flag{font-size:12px;font-weight:700;color:#8a4d00}
+.cols{display:flex;align-items:flex-end;gap:4px;height:200px;margin-top:22px;border-bottom:1px solid #bbb}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;position:relative;cursor:default}
+.col i{display:block;background:var(--teal);border-radius:3px 3px 0 0}
+.col i.or{background:var(--or);border-radius:3px 3px 0 0}
+.col i.or+i{border-radius:0}
+.col em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.xl{display:flex;gap:4px;font-size:12px;color:var(--mut);margin-top:4px}
+.xl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.dqt{width:100%;border-collapse:collapse;font-size:14px}
+.dqt th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+.dqt td{padding:8px 10px;border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#tip{position:fixed;z-index:50;background:#1f2328;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;pointer-events:none;max-width:260px}
+</style>
+<section id="v-dq" class="view" hidden>
+  <p class="small mut" style="margin:0 0 4px"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M2 6V4a4 4 0 0 1 8 0v2M1 6h10v7H1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Datenqualität · nur für Admins sichtbar</p>
+  <h1 id="dq-title"></h1>
+  <p class="lead" id="dq-sub"></p>
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div><label class="lab" for="q-preset">Zeitraum</label><select id="q-preset"></select></div>
+      <div><label class="lab" for="q-stb">STB</label><select id="q-stb"></select></div>
+      <div><label class="lab" for="q-city">Stadt</label><select id="q-city"></select></div>
+    </div>
+  </div>
+  <div class="tiles" id="dq-tiles"></div>
+  <p class="small mut" id="dq-excl" style="margin-top:10px"></p>
+  <div class="g2">
+    <div class="card">
+      <h2 id="kpf-h"></h2>
+      <p class="small mut">KPFs mit mindestens 10 Tests im Zeitraum, die 12 mit dem höchsten Anteil.</p>
+      <div id="kpf-bars" style="display:grid;gap:4px;margin-top:10px"></div>
+      <details style="margin-top:10px"><summary>Alle KPFs als Tabelle</summary><div id="kpf-tab"></div></details>
+    </div>
+    <div class="card">
+      <h2 id="mon-h"></h2>
+      <div class="leg"><span><i style="background:var(--teal)"></i>Gültig</span><span><i style="background:var(--or)"></i>Ungültig</span></div>
+      <div class="cols" id="mon-cols"></div>
+      <div class="xl" id="mon-x"></div>
+    </div>
+    <div class="card">
+      <h2 id="gap-h"></h2>
+      <p class="small mut">Abstand zwischen zwei aufeinanderfolgenden gültigen Tests eines Kindes in derselben Testreihe.</p>
+      <div id="gap-bars" style="display:grid;gap:4px;margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2 id="nt-h"></h2>
+      <p class="small mut">Gültige Tests je Kind und Testreihe im Zeitraum. Wichtig für Vorher-Nachher-Vergleiche in der kumulativen Auswertung.</p>
+      <div id="nt-bars" style="display:grid;gap:4px;margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Auffälligkeiten zum Nachgehen</h2>
+    <div class="tabs" id="dq-tabs" role="group" aria-label="Art der Auffälligkeit"></div>
+    <p class="small" id="dq-tabnote"></p>
+    <div id="dq-list"></div>
+  </div>
+</section>
+
+<style>
+.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dchip{display:inline-flex;align-items:center;gap:6px;background:#f3f7dc;border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.dchip button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:16px}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+.addrow input{flex:1 1 200px}
+.sbtn{min-height:44px;border-radius:999px;border:2px solid var(--lime-d);background:#fff;color:#5d6d00;font-weight:700;padding:0 18px;cursor:pointer}
+</style>
+<section id="v-set" class="view" hidden>
+  <h1>CHANCENkurve Einstellungen</h1>
+  <p class="lead">Neue Regeln für saubere Daten. Sie gelten gleichermaßen für Export, Auswertung und kumulative Auswertung.</p>
+  <div class="card">
+    <h2>Demo- und Test-KPFs <span class="new">neu</span></h2>
+    <p class="small mut">Diese KPFs werden überall ausgeschlossen. Ein * am Ende steht für alle KPFs mit diesem Anfang, z. B. KEM_* für Kempen.</p>
+    <div class="dchips" id="demo-chips"></div>
+    <form class="addrow" id="demo-add"><label class="lab" for="demo-in" style="flex-basis:100%;margin:0">KPF oder Muster hinzufügen</label><input type="text" id="demo-in" placeholder="z. B. TEST_*" autocomplete="off"><button class="sbtn" type="submit">Hinzufügen</button></form>
+    <p class="hint" id="demo-hit"></p>
+  </div>
+  <div class="card">
+    <h2>Gültige Tests <span class="new">neu</span></h2>
+    <p class="small mut">Ein Test zählt als gültig, wenn die Zahl der bearbeiteten Aufgaben in diesem Bereich liegt.</p>
+    <div class="row" style="max-width:520px">
+      <div><label class="lab" for="cfg-min">Mindestens</label><input type="number" id="cfg-min" min="0" max="200"></div>
+      <div><label class="lab" for="cfg-max">Höchstens</label><input type="number" id="cfg-max" min="1" max="500"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>STB-Zuordnung</h2>
+    <p class="small mut">Kommt in der echten Umsetzung aus der bestehenden Zuordnung im CHANCENcampus (STB → KPFs). In der Demo wird sie aus dem Städtekürzel abgeleitet.</p>
+    <div id="stb-tab"></div>
+  </div>
+</section>
+
+<section id="v-ph" class="view" hidden>
+  <h1 id="ph-h"></h1>
+  <div class="card"><p id="ph-t" style="margin:0"></p></div>
+</section>
+</main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,24,28,.45);display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:16px;padding:24px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mbox h2{font-size:22px;margin-bottom:8px}
+.mbox .btns{margin-top:16px}
+</style>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="m-h"><h2 id="m-h"></h2><div id="m-b"></div><div class="btns" id="m-btns"></div></div></div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('de-DE');
+const pf=(x,d=1)=>isFinite(x)?(x*100).toLocaleString('de-DE',{maximumFractionDigits:d})+' %':'–';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dde=s=>s?`${s.slice(8,10)}.${s.slice(5,7)}.${s.slice(0,4)}`:'';
+const DAY=864e5,NOW=new Date(),TODAY=ymd(NOW);
+let DL=null;try{window.claude?.use?.('downloads')?.then(d=>{DL=d},()=>{})}catch(e){}
+const uniq=a=>[...new Set(a)].filter(v=>v!==''&&v!=null).sort((x,y)=>String(x).localeCompare(String(y),'de',{numeric:true}));
+const groupBy=(a,f)=>{const m=new Map();for(const r of a){const k=f(r);(m.get(k)||m.set(k,[]).get(k)).push(r)}return m};
+const median=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+
+/* ---------- Regeln & Demo-Zuordnungen ---------- */
+const CFG={demo:['CAS_DEM_CAM','KEM_*'],min:5,max:60};
+const CITY={DUI:'Duisburg',BOC:'Bochum',GEL:'Gelsenkirchen',HER:'Herne',WIT:'Witten',UNN:'Unna',KEM:'Kempen'};
+const SAAR=['SAR','VÖL','HOM'],NRW=['DUI','BOC','GEL','HER','WIT','UNN','KEM','MOE','WAF','DÜR','DOR','CAS','MAR'];
+const landOf=c=>SAAR.includes(c)?'Saarland':NRW.includes(c)?'Nordrhein-Westfalen':'Unbekannt';
+const STBMAP={'STB Duisburg':['DUI','MOE'],'STB Bochum/Herne':['BOC','HER','WIT'],'STB Gelsenkirchen/Unna':['GEL','DOR','UNN','WAF','DÜR'],'STB Saarland':['SAR','VÖL','HOM']};
+const stbOf=c=>Object.keys(STBMAP).find(k=>STBMAP[k].includes(c))||'Ohne STB';
+const isDemo=k=>CFG.demo.some(p=>p.endsWith('*')?k.startsWith(p.slice(0,-1)):k===p);
+const reason=r=>!r.isTest?'Freitext':isDemo(r.kpf)?'Demo-KPF':!(r.oa>=CFG.min)?'Zu wenige Antworten':r.oa>CFG.max?'Zu viele Antworten':'';
+
+let DATA=[],ROLE='admin',PRESETS=[];
+const F={preset:'',from:'',to:'',stb:'',land:new Set(),city:new Set(),kpf:new Set(),fach:'',kat:'',niv:'',valid:true,minN:1};
+const Q={preset:'',stb:'',city:'',tab:'inv'};
+
+/* ---------- Beispieldaten ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function synth(){
+  const R=rng(1214),H='0123456789abcdef',hx=n=>Array.from({length:n},()=>H[R()*16|0]).join('');
+  const wp=a=>{let x=R()*a.reduce((s,b)=>s+b[1],0);for(const b of a)if((x-=b[1])<0)return b[0];return a[a.length-1][0]};
+  const f2=x=>x.toFixed(2).replace('.',',');
+  const fd=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const K=[['DUI_SSH_LKK',40],['DUI_GDS_LKK',18],['DUI_LFG_LKK',17],['DUI_AHG_LKK',15],['DUI_AHG_LUS',6],['DUI_GGR_LUS',7],['MOE_GSG_LKK',9],['BOC_GBM_LKK',24],['BOC_WBG_LKK',22],['BOC_EKS_LKK',20],['BOC_NMS_LKK',12],['HER_EFG_LKK',6],['HER_MCG_LKK',5],['WIT_RUG_LKK',3],['GEL_LES_LKK',28],['GEL_GSE_LKK',6],['DOR_RSG_LKK',15],['UNN_PWG_LKK',13],['WAF_SAL_LKK',12],['DÜR_HBG_LKK',15],['DÜR_RBW_LKK',14],['SAR_HBS_LKK',10],['SAR_GSD_LKK',3],['VÖL_GSH_LKK',7],['HOM_CMG_LKK',13],['CAS_DEM_CAM',2],['KEM_LMS_LKK',4],['KEM_TGS_LKK',3]];
+  const KQ={GEL_LES_LKK:[1,4.5],WAF_SAL_LKK:[3.2,1],HER_MCG_LKK:[2.6,1.6],DÜR_RBW_LKK:[1.8,1.8]};
+  const S=[['german','N2','',30,.70,15],['german','N4','',34,.72,70],['german','N6','',24,.60,15],['math','Station 1','Addition',40,.80,4],['math','Station 2','Addition',30,.75,3],['math','Station 3','Addition',26,.70,3],['math','Station 4','Addition',20,.65,2],['math','Station 1','Subtraktion',36,.78,4],['math','Station 2','Subtraktion',28,.72,10],['math','Station 3','Subtraktion',20,.66,50],['math','Station 4','Subtraktion',16,.60,4],['math','Station 1','Multiplikation',30,.74,3],['math','Station 2','Multiplikation',24,.68,14],['math','Station 1','Division',22,.66,2],['math','Station 2','Division',18,.60,2]].map(s=>({subj:s[0],lev:s[1],cat:s[2],oa:s[3],pc:s[4],w:s[5],les:hx(24),ex:hx(24)}));
+  const start=new Date(NOW.getFullYear()-(NOW.getMonth()>=7?1:2),8,8),end=new Date(+NOW-2*DAY),out=[];
+  const fix=d=>{const m=d.getMonth(),dd=d.getDate();if((m===6&&dd>=8)||(m===7&&dd<25))d=new Date(d.getFullYear(),7,25+(R()*6|0));else if(m===11&&dd>=22)d=new Date(d.getFullYear()+1,0,8+(R()*5|0));const w=d.getDay();if(w===0)d=new Date(+d+DAY);if(w===6)d=new Date(+d+2*DAY);d.setHours(8+(R()*7|0),R()*60|0,0,0);return d};
+  const blank={levumi_subject:'',levumi_level:'',levumi_math_category:'',levumi_overall_answered:'',levumi_correctly_answered:'',levumi_correctly_answered_percent:'',levumi_reading_accuracy:'',levumi_reading_speed_in_questions_per_minute:'',has_merged_data:'nein'};
+  for(let i=0;i<820;i++){
+    const uid=hx(64),kpf=wp(K),grade=wp([[2,3],[3,2],[4,2],[5,20],[6,40],[7,22],[8,8],[9,3]]),[fa,fc]=KQ[kpf]||[1,1];
+    const x=R(),subs=x<.45?['german','math']:x<.75?['math']:['german'],dupKid=R()<.012,abil=R()*.36-.18;
+    for(const sb of subs){
+      const s=wp(S.filter(z=>z.subj===sb).map(z=>[z,z.w])),nT=wp([[1,40],[2,21],[3,13],[4,11],[5,7],[6,4],[7,2],[8,2]]);
+      let d=fix(new Date(+start+R()*(end-start))),tn=0,prev=null;
+      for(let t=0;t<nT&&d<=end;t++){
+        const q=R();let oa,ca,dur=5;
+        if(q<.045*fa){oa=1+(R()*4|0);ca=R()*oa*.8|0;dur=.3+R()*3}
+        else if(q<.045*fa+.03*fc){oa=61+(R()*170|0);ca=R()*9|0}
+        else{oa=Math.max(5,Math.min(60,Math.round(s.oa+t*2+abil*20+(R()-.5)*14)));ca=Math.round(oa*Math.max(.08,Math.min(1,s.pc+abil+t*.035+(R()-.5)*.16)))}
+        const row={_id:hx(24),userID:uid,lessonID:s.les,exerciseID:s.ex,testNumber:++tn,date:fd(d),kpf,grade:String(grade),type:sb==='german'?'LEVUMIGERMAN':'LEVUMIMATH',answer:'',result:'true',levumi_subject:sb,levumi_level:s.lev,levumi_math_category:s.cat,levumi_overall_answered:String(oa),levumi_correctly_answered:String(ca),levumi_correctly_answered_percent:f2(ca/oa),levumi_reading_accuracy:f2(ca/oa*100),levumi_reading_speed_in_questions_per_minute:f2(oa/dur),has_merged_data:'nein'};
+        out.push(row);
+        if(dupKid&&t===0){const k=2+(R()*9|0);for(let j=0;j<k;j++)out.push({...row,_id:hx(24),testNumber:++tn})}
+        if(prev&&R()<.03){const a=prev.testNumber;prev.testNumber=row.testNumber;row.testNumber=a}
+        prev=row;
+        d=fix(new Date(+d+(R()<.04?0:(14+R()*50)*DAY)));
+      }
+    }
+    if(R()<.03)out.push({...blank,_id:hx(24),userID:uid,lessonID:hx(24),exerciseID:hx(24),testNumber:'1',date:fd(fix(new Date(+start+R()*(end-start)))),kpf,grade:String(grade),type:'FREITEXT',answer:'| Montag',result:'true'});
+  }
+  return out;
+}
+
+/* ---------- Einlesen ---------- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');const L=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===';'){row.push(f);f=''}else if(c==='\n'){row.push(f);L.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);L.push(row)}
+  const h=(L.shift()||[]).map(s=>s.trim());
+  return {h,rows:L.filter(l=>l.length>1).map(l=>Object.fromEntries(h.map((k,i)=>[k,l[i]??''])))};
+}
+const num=v=>v==null||v===''?NaN:+String(v).replace(',','.');
+function norm(o){
+  const m=/(\d{1,2})\.(\d{1,2})\.(\d{4})\D+(\d{1,2}):(\d{2})/.exec(o.date||'');if(!m)return null;
+  const dt=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),kpf=(o.kpf||'').trim(),cc=kpf.split('_')[0]||'?';
+  const subj=o.levumi_subject,isTest=String(o.type).toUpperCase()!=='FREITEXT'&&(subj==='german'||subj==='math');
+  const fach=subj==='german'?'Deutsch':subj==='math'?'Mathe':'',kat=o.levumi_math_category||'',niv=o.levumi_level||'';
+  const mo=dt.getMonth(),sy=mo>=7?dt.getFullYear():dt.getFullYear()-1,day=ymd(dt);
+  return {id:o._id||'',uid:o.userID||'',ps:'Kind '+(o.userID||'????').slice(0,4).toUpperCase(),ex:o.exerciseID||o.lessonID||'',tn:+o.testNumber||0,dt,day,ym:day.slice(0,7),sy,sj:`${sy}/${String(sy+1).slice(2)}`,hj:(mo>=7||mo===0)?1:2,kpf,cc,city:CITY[cc]?`${cc} · ${CITY[cc]}`:cc,land:landOf(cc),stb:stbOf(cc),grade:o.grade||'',isTest,fach,kat,niv,reihe:isTest?[fach,kat,niv].filter(Boolean).join(' · '):'Freitext',oa:num(o.levumi_overall_answered),ca:num(o.levumi_correctly_answered),speed:num(o.levumi_reading_speed_in_questions_per_minute),nr:'',nIn:0};
+}
+const curSY=()=>NOW.getMonth()>=7?NOW.getFullYear():NOW.getFullYear()-1;
+function load(recs,src){
+  DATA=recs.map(norm).filter(Boolean).sort((a,b)=>a.dt-b.dt||a.tn-b.tn);
+  const seen=new Map();
+  for(const r of DATA){r.dup=false;r.dupN=0;if(!r.isTest)continue;const k=[r.uid,r.ex,r.dt.getTime(),r.oa,r.ca,r.speed].join('|'),f=seen.get(k);if(f){r.dup=true;f.dupN++}else seen.set(k,r)}
+  for(const a of groupBy(DATA.filter(r=>r.isTest),r=>r.uid+'|'+r.ex).values())a.forEach((r,i)=>r.chron=i+1);
+  buildPresets();
+  const cur=PRESETS.find(p=>p.id==='sj'+curSY())||PRESETS[0];
+  F.land.clear();F.city.clear();F.kpf.clear();Object.assign(F,{stb:'',fach:'',kat:'',niv:'',valid:true,minN:1});
+  setPreset(cur.id);Q.preset=cur.id;Q.stb='';Q.city='';
+  $('#src').textContent=src;
+  render();
+}
+function buildPresets(){
+  const sys=uniq(DATA.map(r=>r.sy)).sort((a,b)=>b-a);PRESETS=[];
+  for(const sy of sys){const l=`${sy}/${String(sy+1).slice(2)}`,a=`${sy}-08-01`,e=`${sy+1}-07-31`;
+    PRESETS.push({id:'sj'+sy,label:'Schuljahr '+l,from:a,to:e},{id:'h1-'+sy,label:'1. Halbjahr '+l,from:a,to:`${sy+1}-01-31`});
+    if(`${sy+1}-02-01`<=TODAY)PRESETS.push({id:'h2-'+sy,label:'2. Halbjahr '+l,from:`${sy+1}-02-01`,to:e})}
+  PRESETS.push({id:'d30',label:'Letzte 30 Tage',from:ymd(new Date(+NOW-30*DAY)),to:TODAY},{id:'all',label:'Gesamter Zeitraum',from:'',to:''});
+}
+function setPreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;F.preset=id;F.from=p.from;F.to=p.to}
+const inTime=(r,a,b)=>(!a||r.day>=a)&&(!b||r.day<=b);
+
+/* ---------- Mehrfachauswahl ---------- */
+const MS={};
+function msInit(key,set){
+  const el=$('#ms-'+key);MS[key]={el,set,opts:[]};
+  el.innerHTML='<button type="button" class="msb" aria-expanded="false" aria-labelledby="l-'+key+'"></button><div class="msp" hidden><input type="search" placeholder="Suchen …" aria-label="Liste durchsuchen"><div class="msl" role="group"></div><div class="msf"><button type="button" data-a="all">Alle Treffer wählen</button><button type="button" data-a="none">Auswahl leeren</button></div></div>';
+  const b=el.querySelector('.msb'),p=el.querySelector('.msp'),s=el.querySelector('input');
+  b.addEventListener('click',()=>{const o=p.hidden;closeMS();if(o){p.hidden=false;b.setAttribute('aria-expanded','true');s.value='';msList(key);s.focus()}});
+  s.addEventListener('input',()=>msList(key));
+  el.querySelector('.msl').addEventListener('change',e=>{const v=e.target.value;e.target.checked?set.add(v):set.delete(v);render()});
+  el.querySelector('.msf').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a==='none')set.clear();else msVisible(key).forEach(v=>set.add(v));msList(key);render()});
+}
+function msVisible(key){const m=MS[key],q=m.el.querySelector('input').value.toLowerCase();return m.opts.filter(o=>o.toLowerCase().includes(q))}
+function msList(key){const m=MS[key];m.el.querySelector('.msl').innerHTML=msVisible(key).map(o=>`<label><input type="checkbox" value="${esc(o)}"${m.set.has(o)?' checked':''}>${esc(o)}</label>`).join('')||'<p class="small mut">Keine Treffer</p>'}
+function msSet(key,opts){const m=MS[key];m.opts=opts;for(const v of [...m.set])if(!opts.includes(v))m.set.delete(v);const a=[...m.set];m.el.querySelector('.msb').textContent=a.length?(a.length<=2?a.join(', '):`${a.length} ausgewählt`):`Alle (${opts.length})`}
+function closeMS(){for(const k in MS){MS[k].el.querySelector('.msp').hidden=true;MS[k].el.querySelector('.msb').setAttribute('aria-expanded','false')}}
+document.addEventListener('click',e=>{if(!e.target.closest('.ms'))closeMS()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMS();$('#modal').hidden=true}});
+msInit('land',F.land);msInit('city',F.city);msInit('kpf',F.kpf);
+
+/* ---------- Export ---------- */
+const myStb=()=>ROLE==='admin'?F.stb:ROLE;
+function exportRun(){
+  const steps=[],stb=myStb();
+  let d=ROLE==='admin'?DATA:DATA.filter(r=>r.stb===ROLE);
+  steps.push([ROLE==='admin'?'Alle Datensätze':'Datensätze Ihrer KPFs',d.length,'']);
+  d=d.filter(r=>r.isTest);steps.push(['Nur Levumi-Tests',d.length,'ohne Freitext']);
+  d=d.filter(r=>!isDemo(r.kpf));steps.push(['Ohne Demo-KPFs',d.length,CFG.demo.join(', ')]);
+  d=d.filter(r=>inTime(r,F.from,F.to));steps.push(['Im Zeitraum',d.length,'']);
+  d=d.filter(r=>(!stb||r.stb===stb)&&(!F.land.size||F.land.has(r.land))&&(!F.city.size||F.city.has(r.city))&&(!F.kpf.size||F.kpf.has(r.kpf)));steps.push(['STB, Ort und KPF',d.length,'']);
+  d=d.filter(r=>(!F.fach||r.fach===F.fach)&&(!F.kat||r.kat===F.kat)&&(!F.niv||r.niv===F.niv));steps.push(['Fach und Testreihe',d.length,'']);
+  for(const r of d){r.nr='';r.nIn=0}
+  const g=groupBy(d.filter(r=>!reason(r)),r=>r.uid+'|'+r.ex);
+  for(const a of g.values())a.forEach((r,i)=>{r.nr=i+1;r.nIn=a.length});
+  if(F.valid){d=d.filter(r=>!reason(r));steps.push(['Nur gültige Tests',d.length,`${CFG.min} bis ${CFG.max} Antworten`])}
+  if(F.minN>1){d=d.filter(r=>(g.get(r.uid+'|'+r.ex)?.length||0)>=F.minN);steps.push([`Mind. ${F.minN} gültige Tests je Kind und Testreihe`,d.length,''])}
+  return {d,steps,g};
+}
+function opts(sel,list,val,all){sel.innerHTML=`<option value="">${esc(all)}</option>`+list.map(v=>`<option${v===val?' selected':''}>${esc(v)}</option>`).join('')}
+function renderExport(){
+  const stb=myStb(),pl=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&(!stb||r.stb===stb));
+  if(ROLE==='admin'){
+    if(!$('#stb'))$('#stb-wrap').innerHTML='<select id="stb" aria-label="STB"></select>';
+    opts($('#stb'),uniq(DATA.filter(r=>r.isTest&&!isDemo(r.kpf)).map(r=>r.stb)),F.stb,'Alle STBs');
+  }else $('#stb-wrap').innerHTML=`<div class="locked"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M2 6V4a4 4 0 0 1 8 0v2M1 6h10v7H1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>${esc(ROLE)}</div>`;
+  msSet('land',uniq(pl.map(r=>r.land)));
+  const p2=pl.filter(r=>!F.land.size||F.land.has(r.land));msSet('city',uniq(p2.map(r=>r.city)));
+  msSet('kpf',uniq(p2.filter(r=>!F.city.size||F.city.has(r.city)).map(r=>r.kpf)));
+  const T=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)),fachs=uniq(T.map(r=>r.fach));if(!fachs.includes(F.fach))F.fach='';
+  const kats=F.fach==='Mathe'?uniq(T.filter(r=>r.fach==='Mathe').map(r=>r.kat)):[];if(!kats.includes(F.kat))F.kat='';
+  const nivs=F.fach?uniq(T.filter(r=>r.fach===F.fach&&(!F.kat||r.kat===F.kat)).map(r=>r.niv)):[];if(!nivs.includes(F.niv))F.niv='';
+  opts($('#fach'),fachs,F.fach,'Alle Fächer');opts($('#kat'),kats,F.kat,F.fach==='Deutsch'?'Lesen (keine Kategorien)':'Alle Testreihen');opts($('#niv'),nivs,F.niv,'Alle Niveaus');
+  $('#kat').disabled=F.fach!=='Mathe';$('#niv').disabled=!F.fach;
+  $('#reihe-txt').textContent=F.fach?'Auswahl: '+[F.fach,F.kat||(F.fach==='Mathe'?'alle Testreihen':''),F.niv||'alle Niveaus'].filter(Boolean).join(' · '):'Alle Fächer und Testreihen. Für Niveau zuerst ein Fach wählen.';
+  $('#presets').innerHTML=PRESETS.map(p=>`<button type="button" class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===F.preset}">${esc(p.label)}</button>`).join('');
+  $('#from').value=F.from;$('#to').value=F.to;
+  $('#valid').checked=F.valid;$('#valid-l').textContent=`Nur gültige Tests (${CFG.min} bis ${CFG.max} bearbeitete Aufgaben)`;
+  $('#minN').value=F.minN;
+  const {d,steps}=exportRun();
+  $('#minN-txt').textContent=F.minN>1?`Kinder mit weniger als ${F.minN} gültigen Tests in einer Testreihe fallen für diese Reihe heraus.`:'1 = alle Kinder.';
+  const p=PRESETS.find(x=>x.id===F.preset);
+  $('#pv-when').textContent=(p?p.label:'Eigener Zeitraum')+(F.from||F.to?` · ${dde(F.from)||'…'} bis ${dde(F.to)||'…'}`:'');
+  const st=[[d.length,'Tests'],[new Set(d.map(r=>r.uid)).size,'Kinder'],[new Set(d.map(r=>r.kpf)).size,'KPFs'],[new Set(d.map(r=>r.ex)).size,'Testreihen']];
+  $('#pv-stats').innerHTML=st.map(s=>`<div class="stat"><b>${nf(s[0])}</b><span>${s[1]}</span></div>`).join('');
+  const top=steps[0][1]||1;
+  $('#pv-fun').innerHTML=steps.map((s,i)=>{const diff=i?steps[i-1][1]-s[1]:0;return `<div class="fr"><span>${esc(s[0])}${s[2]?` <small class="mut">(${esc(s[2])})</small>`:''}</span><b>${nf(s[1])}${diff?` <em>−${nf(diff)}</em>`:''}</b><div class="bar"><i style="width:${Math.max(.5,s[1]/top*100)}%"></i></div></div>`}).join('');
+  const rows=[...d].sort((a,b)=>a.kpf.localeCompare(b.kpf)||a.ps.localeCompare(b.ps)||a.reihe.localeCompare(b.reihe)||a.dt-b.dt).slice(0,12);
+  $('#pv-tab-note').textContent=d.length?`${nf(Math.min(12,d.length))} von ${nf(d.length)} Zeilen. Der Export enthält zusätzlich Schuljahr, Halbjahr, Bundesland, STB und Ausschlussgrund.`:'Mit diesen Filtern bleiben keine Tests übrig.';
+  $('#pv-tab').innerHTML=d.length?`<table class="ptab"><thead><tr><th>Datum</th><th>KPF</th><th>Kind</th><th class="n">Kl.</th><th>Testreihe</th><th class="n">Nr.</th><th class="n">Bearb.</th><th class="n">Richtig</th><th class="n">% richtig</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const re=reason(r);return `<tr><td>${dde(r.day)}</td><td>${esc(r.kpf)}</td><td>${esc(r.ps)}</td><td class="n">${esc(r.grade)}</td><td>${esc(r.reihe)}</td><td class="n">${r.nr||'–'}</td><td class="n">${isNaN(r.oa)?'–':r.oa}</td><td class="n">${isNaN(r.ca)?'–':r.ca}</td><td class="n">${r.oa>0?pf(r.ca/r.oa,0):'–'}</td><td><span class="badge${re?' bad':''}">${esc(re||'gültig')}</span></td></tr>`}).join('')}</tbody></table>`:'';
+}
+const COLS=[['_id',r=>r.id],['userID',r=>r.uid],['pseudonym',r=>r.ps],['datum',r=>`${r.day} ${pad(r.dt.getHours())}:${pad(r.dt.getMinutes())}`],['schuljahr',r=>r.sj],['halbjahr',r=>r.hj],['bundesland',r=>r.land],['stadt',r=>r.cc],['kpf',r=>r.kpf],['stb',r=>r.stb],['klasse',r=>r.grade],['fach',r=>r.fach],['kategorie',r=>r.kat],['niveau',r=>r.niv],['testreihe',r=>r.reihe],['test_nr_in_reihe',r=>r.nr],['anzahl_tests_in_reihe',r=>r.nIn||''],['bearbeitet',r=>isNaN(r.oa)?'':r.oa],['richtig',r=>isNaN(r.ca)?'':r.ca],['prozent_richtig',r=>r.oa>0?(r.ca/r.oa*100).toFixed(1).replace('.',','):''],['aufgaben_pro_minute',r=>isNaN(r.speed)?'':r.speed.toFixed(2).replace('.',',')],['gueltig',r=>reason(r)?'nein':'ja'],['ausschlussgrund',r=>reason(r)]];
+const cell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function modal(h,body,btns){$('#m-h').textContent=h;$('#m-b').innerHTML=body;$('#m-btns').innerHTML=btns.map((b,i)=>`<button type="button" class="pill${i?' ghost':''}" data-i="${i}">${esc(b[0])}</button>`).join('');$('#m-btns').onclick=e=>{const b=btns[+e.target.closest('button')?.dataset.i];if(b)b[1]()};$('#modal').hidden=false;$('#m-btns button')?.focus()}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
+$('#btn-exp').addEventListener('click',()=>{
+  const {d}=exportRun(),rows=[...d].sort((a,b)=>a.kpf.localeCompare(b.kpf)||a.uid.localeCompare(b.uid)||a.reihe.localeCompare(b.reihe)||a.dt-b.dt);
+  const csv=[COLS.map(c=>c[0]).join(';'),...rows.map(r=>COLS.map(c=>cell(c[1](r))).join(';'))].join('\r\n');
+  const p=PRESETS.find(x=>x.id===F.preset),name=`lerndaten_${(p?p.label:'zeitraum').toLowerCase().replace(/[^a-z0-9äöü]+/g,'-')}_${TODAY}.csv`;
+  modal('Export bereit',`<p><b>${nf(rows.length)} Zeilen</b>, ${COLS.length} Spalten · <span class="mut">${esc(name)}</span></p><p class="small mut">Semikolon-getrennt, Dezimalkomma, UTF-8 – öffnet direkt in Excel. Falls der Download nicht startet: Inhalt kopieren.</p><p class="small" id="m-msg" role="status"></p>`,[
+    ['Herunterladen',()=>{if(DL){DL.save({filename:name,data:'\uFEFF'+csv}).then(()=>$('#m-msg').textContent='Gespeichert.',e=>$('#m-msg').textContent=e&&e.code==='declined'?'Abgebrochen.':'Download hier nicht möglich, bitte kopieren.');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();$('#m-msg').textContent='Download gestartet (falls der Browser es erlaubt).'}catch(e){$('#m-msg').textContent='Download nicht möglich.'}}],
+    ['CSV kopieren',()=>{navigator.clipboard.writeText(csv).then(()=>$('#m-msg').textContent='In die Zwischenablage kopiert.',()=>$('#m-msg').textContent='Kopieren wurde vom Browser blockiert.')}],
+    ['Schließen',()=>$('#modal').hidden=true]]);
+});
+$('#btn-zuw').addEventListener('click',()=>modal('Zuweisung exportieren','<p>Künftig eine Zeile pro Kind (Pseudonym → Vorname, Nachname, KPF) statt eine Zeile pro Test. Es gelten dieselben Filter wie beim Export. STBs erhalten nur Kinder ihrer KPFs.</p><p class="small mut">Die Demo enthält keine Klarnamen.</p>',[['Schließen',()=>$('#modal').hidden=true]]));
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){setPreset(b.dataset.p);render()}});
+for(const id of ['from','to'])$('#'+id).addEventListener('change',e=>{F[id]=e.target.value;F.preset=(PRESETS.find(p=>p.from===F.from&&p.to===F.to)||{}).id||'';render()});
+$('#stb-wrap').addEventListener('change',e=>{if(e.target.id==='stb'){F.stb=e.target.value;render()}});
+$('#fach').addEventListener('change',e=>{F.fach=e.target.value;F.kat='';F.niv='';render()});
+$('#kat').addEventListener('change',e=>{F.kat=e.target.value;F.niv='';render()});
+$('#niv').addEventListener('change',e=>{F.niv=e.target.value;render()});
+$('#valid').addEventListener('change',e=>{F.valid=e.target.checked;render()});
+const setN=v=>{F.minN=Math.max(1,Math.min(20,Math.round(+v)||1));render()};
+$('#minN').addEventListener('change',e=>setN(e.target.value));
+$("#mndec").addEventListener('click',()=>setN(F.minN-1));$("#mninc").addEventListener('click',()=>setN(F.minN+1));
+
+/* ---------- Datenqualität ---------- */
+function hbars(items,max){return items.map(x=>`<div class="hb" data-tip="${esc(x.tip||'')}"><span>${esc(x.l)}${x.flag?' <span class="flag">auffällig</span>':''}</span><span class="t"><i class="${x.flag?'or':''}" style="width:${max?Math.max(1,x.v/max*100):0}%"></i></span><span class="v">${x.txt}</span></div>`).join('')||'<p class="small mut">Keine Daten im Zeitraum.</p>'}
+function tbl(cols,rows,limit=25){if(!rows.length)return '<p class="small mut">Nichts gefunden.</p>';return `<table class="dqt stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>limit?`<p class="small mut">… und ${nf(rows.length-limit)} weitere.</p>`:''}`}
+function renderDQ(){
+  const p=PRESETS.find(x=>x.id===Q.preset)||PRESETS[0];if(!p)return;Q.preset=p.id;
+  $('#q-preset').innerHTML=PRESETS.map(x=>`<option value="${esc(x.id)}"${x.id===Q.preset?' selected':''}>${esc(x.label)}</option>`).join('');
+  opts($('#q-stb'),uniq(DATA.filter(r=>r.isTest&&!isDemo(r.kpf)).map(r=>r.stb)),Q.stb,'Alle STBs');
+  const cities=uniq(DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&(!Q.stb||r.stb===Q.stb)).map(r=>r.city));if(!cities.includes(Q.city))Q.city='';
+  opts($('#q-city'),cities,Q.city,'Alle Städte');
+  const scope=r=>(!Q.stb||r.stb===Q.stb)&&(!Q.city||r.city===Q.city);
+  const all=DATA.filter(r=>inTime(r,p.from,p.to)&&scope(r));
+  const demo=all.filter(r=>r.isTest&&isDemo(r.kpf)).length,free=all.filter(r=>!r.isTest).length;
+  const T=all.filter(r=>r.isTest&&!isDemo(r.kpf)),few=T.filter(r=>reason(r)==='Zu wenige Antworten'),many=T.filter(r=>reason(r)==='Zu viele Antworten');
+  const inv=few.length+many.length,V=T.filter(r=>!reason(r)&&!r.dup),dups=T.filter(r=>r.dup),share=T.length?inv/T.length:NaN;
+  // lange ohne Test: laufendes Schuljahr, letzter gültiger Test > 56 Tage
+  const cy=DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&!reason(r)&&r.sy===curSY()&&scope(r));
+  const inact=[...groupBy(cy,r=>r.uid).values()].map(a=>{const l=a[a.length-1];return {r:l,n:a.length,days:Math.floor((NOW-l.dt)/DAY)}}).filter(x=>x.days>56).sort((a,b)=>b.days-a.days);
+  $('#dq-title').textContent=T.length?`${pf(share,0)} der Tests sind ungültig`:'Keine Tests im gewählten Zeitraum';
+  $('#dq-sub').textContent=T.length?`${p.label}: ${nf(few.length)} Tests mit weniger als ${CFG.min} Antworten (meist abgebrochen) und ${nf(many.length)} mit mehr als ${CFG.max} (vermutlich durchgeklickt). Dazu ${nf(dups.length)} doppelt gespeicherte Tests.`:'';
+  const kids=new Set(T.map(r=>r.uid)).size,dk=new Set(dups.map(r=>r.uid)).size;
+  const tiles=[[nf(T.length),'Tests im Zeitraum',`${nf(kids)} Kinder · ${nf(new Set(T.map(r=>r.kpf)).size)} KPFs`],[pf(T.length?(T.length-inv)/T.length:NaN,0),'Gültig',`${nf(T.length-inv)} Tests`],[nf(few.length),`Unter ${CFG.min} Antworten`,'meist abgebrochen',few.length>0],[nf(many.length),`Über ${CFG.max} Antworten`,'vermutlich durchgeklickt',many.length>0],[nf(dups.length),'Doppelt gespeichert',dups.length?`bei ${nf(dk)} Kindern, wohl Speicherfehler`:'keine gefunden',dups.length>0],[nf(inact.length),'Länger als 8 Wochen ohne Test','Kinder im laufenden Schuljahr',inact.length>0]];
+  $('#dq-tiles').innerHTML=tiles.map(t=>`<div class="tile${t[3]?' warn':''}"><b>${t[0]}</b><span>${esc(t[1])}</span><small>${esc(t[2])}</small></div>`).join('');
+  $('#dq-excl').textContent=`Nicht mitgezählt: ${nf(demo)} Tests aus Demo-KPFs, ${nf(free)} Freitext-Einträge.`;
+  // je KPF
+  const byK=[...groupBy(T,r=>r.kpf)].map(([k,a])=>{const v=a.filter(r=>!reason(r)),gaps=[];for(const s of groupBy(v,r=>r.uid+'|'+r.ex).values())for(let i=1;i<s.length;i++)gaps.push((s[i].dt-s[i-1].dt)/DAY);return {k,stb:a[0].stb,n:a.length,inv:a.length-v.length,dup:a.filter(r=>r.dup).length,gap:median(gaps),last:a[a.length-1].day}});
+  const thr=Math.max(.15,2*(share||0)),kb=byK.filter(x=>x.n>=10).sort((a,b)=>b.inv/b.n-a.inv/a.n).slice(0,12);
+  $('#kpf-h').textContent='Ungültige Tests je KPF';
+  $('#kpf-bars').innerHTML=hbars(kb.map(x=>({l:x.k,v:x.inv/x.n,flag:x.inv/x.n>=thr,txt:`${pf(x.inv/x.n,0)} <small>von ${nf(x.n)}</small>`,tip:`${x.k}: ${x.inv} von ${x.n} Tests ungültig`})),kb.length?kb[0].inv/kb[0].n:0)+`<p class="small mut" style="margin-top:6px">Auffällig ab ${pf(thr,0)} (mindestens 15 % oder doppelt so viel wie im Schnitt).</p>`;
+  $('#kpf-tab').innerHTML=tbl([['KPF',x=>x.k],['STB',x=>x.stb],['Tests',x=>nf(x.n),1],['Ungültig',x=>pf(x.inv/x.n,0),1],['Doppelt',x=>nf(x.dup),1],['Median Tage zw. Tests',x=>isNaN(x.gap)?'–':nf(Math.round(x.gap)),1],['Letzter Test',x=>dde(x.last)]],byK.sort((a,b)=>b.inv/b.n-a.inv/a.n),200);
+  // Monate
+  const ms=[...groupBy(T,r=>r.ym)].sort((a,b)=>a[0].localeCompare(b[0]));
+  let months=[];if(ms.length){let [y,m]=ms[0][0].split('-').map(Number);const [y2,m2]=ms[ms.length-1][0].split('-').map(Number);while(y<y2||(y===y2&&m<=m2)){months.push(`${y}-${pad(m)}`);m++;if(m>12){m=1;y++}}}
+  months=months.slice(-14);const mm=new Map(ms),mx=Math.max(1,...months.map(k=>(mm.get(k)||[]).length));
+  $('#mon-h').textContent=T.length?`Tests pro Monat, ${pf(share,0)} ungültig`:'Tests pro Monat';
+  $('#mon-cols').innerHTML=months.map(k=>{const a=mm.get(k)||[],bad=a.filter(r=>reason(r)).length,ok=a.length-bad,lab=`${MON[+k.slice(5)-1]} ${k.slice(0,4)}`;return `<div class="col" data-tip="${lab}: ${ok} gültig, ${bad} ungültig"><em style="bottom:${a.length/mx*100}%;margin-bottom:4px">${a.length||''}</em>${bad?`<i class="or" style="height:${bad/mx*100}%"></i>`:''}${ok?`<i style="height:${ok/mx*100}%"></i>`:''}</div>`}).join('');
+  $('#mon-x').innerHTML=months.map(k=>`<span>${MON[+k.slice(5)-1]}${k.slice(5)==='01'||k===months[0]?' '+k.slice(2,4):''}</span>`).join('');
+  // Abstände
+  const gaps=[];for(const s of groupBy(V,r=>r.uid+'|'+r.ex).values())for(let i=1;i<s.length;i++)gaps.push(Math.round((s[i].dt-s[i-1].dt)/DAY));
+  const B=[['Gleicher Tag',0,0],['1–13 Tage',1,13],['2–4 Wochen',14,28],['4–6 Wochen',29,42],['6–8 Wochen',43,56],['8–12 Wochen',57,84],['Über 12 Wochen',85,1e9]].map(b=>({l:b[0],v:gaps.filter(g=>g>=b[1]&&g<=b[2]).length,flag:b[1]===0}));
+  $('#gap-h').textContent=gaps.length?`Im Median ${nf(median(gaps))} Tage zwischen zwei Tests`:'Abstand zwischen Tests';
+  $('#gap-bars').innerHTML=hbars(B.map(b=>({...b,txt:`${nf(b.v)} <small>${pf(gaps.length?b.v/gaps.length:NaN,0)}</small>`,tip:`${b.l}: ${b.v} Abstände`,flag:b.flag&&b.v>0})),Math.max(...B.map(b=>b.v)))+'<p class="small mut" style="margin-top:6px">Zwei gültige Tests am selben Tag verzerren Lernkurven.</p>';
+  // Tests je Kind & Reihe
+  const cnt=[...groupBy(V,r=>r.uid+'|'+r.ex).values()].map(a=>a.length),NB=[1,2,3,4,5].map(n=>({l:n<5?`${n} Test${n>1?'s':''}`:'5 oder mehr',v:cnt.filter(c=>n<5?c===n:c>=5).length}));
+  const ge2=cnt.filter(c=>c>=2).length;
+  $('#nt-h').textContent=cnt.length?`${pf(ge2/cnt.length,0)} haben mindestens 2 Tests in einer Reihe`:'Tests je Kind und Testreihe';
+  $('#nt-bars').innerHTML=hbars(NB.map(b=>({...b,txt:`${nf(b.v)} <small>${pf(cnt.length?b.v/cnt.length:NaN,0)}</small>`,tip:`${b.l}: ${b.v} Kombinationen Kind × Testreihe`})),Math.max(...NB.map(b=>b.v)));
+  // Auffälligkeiten
+  const ord=T.filter(r=>r.tn!==r.chron&&!r.dup),gr=[...groupBy(DATA.filter(r=>r.isTest&&!isDemo(r.kpf)&&scope(r)),r=>r.uid).values()].filter(a=>new Set(a.map(r=>r.sy)).size>1&&new Set(a.map(r=>r.grade)).size===1);
+  const dg=T.filter(r=>r.dupN>0);
+  const TABS={
+    inv:['Ungültige Tests',few.length+many.length,'Tests außerhalb von '+CFG.min+' bis '+CFG.max+' Antworten. Gehäuft an einer Schule: Lernkräfte zur Testdurchführung ansprechen.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Bearbeitet',r=>r.oa,1],['Richtig',r=>r.ca,1],['Grund',r=>reason(r)]],[...few,...many].sort((a,b)=>b.dt-a.dt))],
+    dup:['Doppelt gespeichert',dg.length,'Gleiches Kind, gleiche Testreihe, gleiche Minute, gleiche Werte. Vermutlich ein Speicherfehler: an die Technik geben.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Zusätzliche Kopien',r=>r.dupN,1],['Bearb./richtig',r=>`${r.oa} / ${r.ca}`]],dg.sort((a,b)=>b.dupN-a.dupN))],
+    inact:['Lange ohne Test',inact.length,'Kinder mit gültigem Test im laufenden Schuljahr, deren letzter Test mehr als 8 Wochen zurückliegt. Ggf. Nachtestung anstoßen.',()=>tbl([['Kind',x=>x.r.ps],['KPF',x=>x.r.kpf],['Letzter Test',x=>dde(x.r.day)],['Tage seitdem',x=>nf(x.days),1],['Gültige Tests',x=>x.n,1]],inact)],
+    ord:['Testnummer falsch',ord.length,'Die testNumber aus dem Export passt nicht zur zeitlichen Reihenfolge. Der neue Export nummeriert deshalb selbst nach Datum.',()=>tbl([['Datum',r=>dde(r.day)],['KPF',r=>r.kpf],['Kind',r=>r.ps],['Testreihe',r=>r.reihe],['Nr. im Export',r=>r.tn,1],['Nr. nach Datum',r=>r.chron,1]],ord.sort((a,b)=>b.dt-a.dt))],
+    grade:['Klasse unverändert',gr.length,'Kinder mit Tests in zwei Schuljahren, aber nur einer Klassenstufe. Die Klasse wird offenbar nicht je Test gespeichert.',()=>tbl([['Kind',a=>a[0].ps],['KPF',a=>a[a.length-1].kpf],['Klasse im Export',a=>a[0].grade,1],['Schuljahre mit Tests',a=>uniq(a.map(r=>r.sj)).join(', ')]],gr)]};
+  if(!TABS[Q.tab])Q.tab='inv';
+  $('#dq-tabs').innerHTML=Object.entries(TABS).map(([k,t])=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${k===Q.tab}">${esc(t[0])} · ${nf(t[1])}</button>`).join('');
+  $('#dq-tabnote').textContent=TABS[Q.tab][2];
+  $('#dq-list').innerHTML=TABS[Q.tab][3]();
+}
+$('#dq-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){Q.tab=b.dataset.t;renderDQ()}});
+$('#q-preset').addEventListener('change',e=>{Q.preset=e.target.value;renderDQ()});
+$('#q-stb').addEventListener('change',e=>{Q.stb=e.target.value;renderDQ()});
+$('#q-city').addEventListener('change',e=>{Q.city=e.target.value;renderDQ()});
+
+/* ---------- Einstellungen ---------- */
+function renderSet(){
+  $('#demo-chips').innerHTML=CFG.demo.map((p,i)=>`<span class="dchip">${esc(p)}<button type="button" data-i="${i}" aria-label="${esc(p)} entfernen">×</button></span>`).join('')||'<span class="small mut">Keine Einträge</span>';
+  const hit=DATA.filter(r=>isDemo(r.kpf));
+  $('#demo-hit').textContent=`Trifft im geladenen Datensatz ${nf(new Set(hit.map(r=>r.kpf)).size)} KPFs mit ${nf(hit.length)} Einträgen${hit.length?': '+uniq(hit.map(r=>r.kpf)).join(', '):''}.`;
+  $('#cfg-min').value=CFG.min;$('#cfg-max').value=CFG.max;
+  const used=uniq(DATA.map(r=>r.cc));
+  $('#stb-tab').innerHTML=tbl([['STB',x=>x[0]],['Städte (Kürzel)',x=>x[1].join(', ')]],[...Object.entries(STBMAP),['Ohne STB',used.filter(c=>stbOf(c)==='Ohne STB')]]);
+}
+$('#demo-chips').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){CFG.demo.splice(+b.dataset.i,1);render()}});
+$('#demo-add').addEventListener('submit',e=>{e.preventDefault();const v=$('#demo-in').value.trim().toUpperCase();if(v&&!CFG.demo.includes(v))CFG.demo.push(v);$('#demo-in').value='';render()});
+$('#cfg-min').addEventListener('change',e=>{CFG.min=Math.max(0,+e.target.value||0);render()});
+$('#cfg-max').addEventListener('change',e=>{CFG.max=Math.max(CFG.min,+e.target.value||CFG.min);render()});
+
+/* ---------- Navigation, Rolle, Laden ---------- */
+const ADMIN=['datenqualitaet','einstellungen'];
+let VIEW='export';
+function route(){
+  let h=location.hash.slice(1)||'export';
+  if(!['auswertung','kumulativ','export','datenqualitaet','einstellungen'].includes(h))h='export';
+  VIEW=h;$$('.view').forEach(v=>v.hidden=true);
+  $$('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(ADMIN.includes(h)&&ROLE!=='admin'){$('#ph-h').textContent='Kein Zugriff';$('#ph-t').textContent='Diese Seite ist nur für Admins sichtbar.';$('#v-ph').hidden=false;return}
+  if(h==='auswertung'||h==='kumulativ'){$('#ph-h').textContent=h==='kumulativ'?'Kumulative Auswertung':'Auswertung';$('#ph-t').textContent='Nicht Teil dieser Demo. Die neuen Regeln (Demo-KPFs ausschließen, nur gültige Tests, STB sieht nur eigene KPFs) gelten hier genauso.';$('#v-ph').hidden=false;return}
+  $({export:'#v-export',datenqualitaet:'#v-dq',einstellungen:'#v-set'}[h]).hidden=false;render();
+}
+function render(){if(!DATA.length)return;if(VIEW==='export')renderExport();else if(VIEW==='datenqualitaet'&&ROLE==='admin')renderDQ();else if(VIEW==='einstellungen'&&ROLE==='admin')renderSet()}
+addEventListener('hashchange',route);
+$('#role').innerHTML='<option value="admin">Admin (Projektleitung)</option>'+Object.keys(STBMAP).map(s=>`<option>${esc(s)}</option>`).join('');
+$('#role').addEventListener('change',e=>{ROLE=e.target.value;F.stb='';F.land.clear();F.city.clear();F.kpf.clear();$$('#nav [data-admin]').forEach(a=>a.hidden=ROLE!=='admin');$('#stb-wrap').innerHTML='';if(ADMIN.includes(VIEW)&&ROLE!=='admin')location.hash='#export';route()});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const {h,rows}=parseCSV(String(rd.result));if(!h.includes('levumi_subject')||!h.includes('kpf')){modal('Falsche Datei','<p>Bitte den Lerndaten-Export laden (Spalten wie kpf, levumi_subject, levumi_overall_answered). Die Zuordnungsdatei mit Namen wird nicht gebraucht.</p>',[['Schließen',()=>$('#modal').hidden=true]]);return}load(rows,`${f.name} · ${nf(rows.length)} Zeilen`)};rd.readAsText(f,'utf-8');e.target.value=''});
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');if(!t||!t.dataset.tip){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(e.clientY+16)+'px'});
+load(synth(),'Beispieldaten (erfunden)');
+route();
+}
+</script>
+</body>
+</html>
