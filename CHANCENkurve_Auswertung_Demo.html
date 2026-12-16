@@ -611,6 +611,8 @@ a {
   display: block;
   width: 100%;
   height: auto;
+  /* Innenabstand, damit der Inhalt des Screenshots nicht am Rahmen klebt (oben etwas mehr). */
+  padding: var(--space-3) var(--space-2) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: 0.75rem 0 0.75rem 0;
   background: var(--color-bg);
@@ -835,6 +837,10 @@ a {
 
 .child-section {
   break-inside: avoid;
+}
+
+.child-section > .line-chart__legend {
+  margin-bottom: var(--space-3);
 }
 
 .child-section .report__subject {
@@ -1063,7 +1069,7 @@ a {
     introCards: [
       {
         title: "Wer wir sind",
-        text: "Chancenwerk e.V. m\xF6chte die Chancen auf einen **gerechteren Bildungserfolg** von Kindern und Jugendlichen **unabh\xE4ngig von ihrer sozio\xF6konomischen Herkunft** erh\xF6hen. Daher unterst\xFCtzen wir Sch\xFCler:innen beim Lernen in ihrer Schule oder digital zu Hause, deren Erziehungsberechtigte ihnen aus zeitlichen, sprachlichen oder finanziellen Gr\xFCnden nicht helfen k\xF6nnen. Mehr Informationen \xFCber unseren Verein, unsere Angebote und unsere Wirkung finden Sie auf unserer Website:"
+        text: "Chancenwerk e.V. m\xF6chte die Chancen auf einen **gerechteren Bildungserfolg** von Kindern und Jugendlichen **unabh\xE4ngig von ihrer sozio\xF6konomischen Herkunft** erh\xF6hen. Daher unterst\xFCtzen wir Sch\xFCler:innen beim Lernen in ihrer Schule oder digital zu Hause. Mehr Informationen \xFCber unseren Verein, unsere Angebote und unsere Wirkung finden Sie auf unserer Website:"
       },
       {
         title: "Was ist die CHANCENkurve?",
@@ -1190,7 +1196,7 @@ a {
               [
                 {
                   type: "text",
-                  text: "Die Bearbeitungszeit betr\xE4gt f\xFCnf Minuten; die Auswertung erfolgt automatisiert. Sie weist die Anzahl korrekt gel\xF6ster Aufgaben, differenziert nach Schwierigkeitsgraden, aus. Auf diese Weise l\xE4sst sich spezifischer F\xF6rderbedarf hinsichtlich einzelner Rechenstrategien, etwa der Nutzung der Umkehraufgabe, identifizieren. Dar\xFCber hinaus wird die Bearbeitungsgeschwindigkeit erfasst."
+                  text: "Die Bearbeitungszeit betr\xE4gt 5 Minuten. Die Auswertung erfolgt automatisiert. Sie weist die Anzahl korrekt gel\xF6ster Aufgaben aus und differenziert dabei nach Schwierigkeitsgraden. Auf diese Weise l\xE4sst sich spezifischer F\xF6rderbedarf hinsichtlich einzelner Rechenstrategien, etwa der Nutzung der Umkehraufgabe, identifizieren. Dar\xFCber hinaus wird die Bearbeitungsgeschwindigkeit erfasst."
                 }
               ],
               [
@@ -2096,12 +2102,12 @@ a {
       );
     }
     page.append(info);
-    if (summary.subjects.some((subject) => subject.showChart)) page.append(createLegend());
     for (const subject of summary.subjects) {
       const section = el("section", "child-section");
       section.setAttribute("aria-label", subject.label);
       if (subject.showChart) {
         section.append(
+          createLegend(),
           createLineChart({
             subjectLabel: subject.label,
             rows: subject.rows,
