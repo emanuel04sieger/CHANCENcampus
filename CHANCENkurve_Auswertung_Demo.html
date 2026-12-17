@@ -811,28 +811,42 @@ a {
 }
 
 /* Infoblock einer Kind-Seite */
-.info-list {
+/* Infokasten über jeder Kurve: eine Zeile mit Name, Klasse, Fach, Anzahl Tests und Niveau. */
+.subject-info {
   display: grid;
-  grid-template-columns: max-content 1fr max-content 1fr;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(
+      0,
+      1.2fr
+    );
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 1.25rem 0 1.25rem 0;
   background: var(--color-bg-subtle);
   font-family: var(--font-sans);
-  font-size: var(--font-size-small);
+  break-inside: avoid;
 }
 
-.info-list__label {
-  font-weight: 700;
+.subject-info__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
-.info-list__value {
+.subject-info__label {
+  font-size: 0.7rem;
+  color: var(--color-text);
+}
+
+.subject-info__value {
   margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  color: var(--color-primary);
 }
 
-/* Niveau mit "(zuvor …)" steht über die ganze Breite, damit es nicht umbricht. */
-.info-list__value--wide {
-  grid-column: 2 / -1;
+.subject-info__item--name .subject-info__value {
+  font-size: 1rem;
 }
 
 .child-section {
@@ -993,6 +1007,12 @@ a {
 
   .document > .report:last-child {
     break-after: auto;
+  }
+
+  /* Rutscht ein weiteres Fach auf die Folgeseite, steht sein Infokasten nicht direkt am Seitenrand
+     (Innenabstand bleibt beim Seitenumbruch erhalten, Außenabstand nicht). */
+  .child-section + .child-section {
+    padding-top: var(--report-padding);
   }
 }
 
@@ -1253,17 +1273,24 @@ a {
     /* Beschriftung der Niveau-Bereiche im Diagramm; die kurze Form gilt bei schmalen Bereichen. */
     levelLabel: "Niveau {level}",
     levelLabelShort: "N{level}",
-    /* Legende der Niveau-Farben (einmal je Seite, neben der Legende der Linien). */
+    /* Legende der Niveau-Farben (über jedem Diagramm, neben der Legende der Linien). */
     levelLegend: { label: "Niveau", low: "niedriger", high: "h\xF6her" },
     /* Zusatz in Kinderliste und Infoblock nach einem Wechsel, z. B. "3 (zuvor 2)". */
     previousLevelHint: "zuvor",
     yAxisTitle: "Anzahl Aufgaben",
-    tableCaption: "Werte je Testzeitpunkt ({subject})",
+    tableCaption: "Werte je Testzeitpunkt: {name} ({subject})",
     tooFewMessage: "Ein Verlauf wird ab {min} Testzeitpunkten gezeigt. Im Zeitraum liegen {count} vor.",
     noTestsMessage: "Im Zeitraum wurde in diesem Fach kein Test durchgef\xFChrt.",
     emptyListMessage: "F\xFCr diese KPF liegen keine Kinder vor.",
     noValue: "\u2013"
   };
+  var CHILD_SUBJECT_FIELDS = [
+    { key: "name", label: "Name" },
+    { key: "grade", label: "Klasse" },
+    { key: "subject", label: "Fach" },
+    { key: "testCount", label: "Anzahl Tests" },
+    { key: "level", label: "Niveau (Levumi)" }
+  ];
   var CHILD_FIELDS = [
     { key: "name", label: "Name", type: "text" },
     { key: "grade", label: "Klasse", type: "text" },
@@ -1525,6 +1552,16 @@ a {
   };
   function formatChildField(summary, field) {
     return RENDERERS[field.type](summary, field);
+  }
+  var SUBJECT_RENDERERS = {
+    name: (summary) => summary.name || CHILD.noValue,
+    grade: (summary) => summary.grade || CHILD.noValue,
+    subject: (summary, subject) => subject.label,
+    testCount: (summary, subject) => String(subject.testCount),
+    level: (summary, subject) => subject.level === null ? CHILD.noValue : levelText(subject)
+  };
+  function formatSubjectField(summary, subject, field) {
+    return SUBJECT_RENDERERS[field.key](summary, subject);
   }
 
   // repo/src_repo/src/js/components/reportParts.js
@@ -1950,8 +1987,8 @@ a {
     table.append(body);
     return table;
   }
-  function createLineChart({ subjectLabel, rows, segments, levels, locale }) {
-    const title = fillTemplate(CHILD.chartTitle, { subject: subjectLabel });
+  function createLineChart({ childName, subjectLabel, rows, segments, levels, locale }) {
+    const title = fillTemplate(CHILD.chartTitle, { name: childName, subject: subjectLabel });
     const first = rows[0];
     const last = rows.at(-1);
     const description = `${rows.length} Testzeitpunkte von ${formatIsoDate(first.date, locale)} bis ${formatIsoDate(last.date, locale)}. Die Werte und Niveaustufen stehen in der Tabelle darunter. Zwischen verschiedenen Niveaustufen sind die Punkte nicht verbunden.`;
@@ -1961,7 +1998,7 @@ a {
       createPlot({ rows, segments, levels, title, description }),
       createTable2({
         rows,
-        caption: fillTemplate(CHILD.tableCaption, { subject: subjectLabel }),
+        caption: fillTemplate(CHILD.tableCaption, { name: childName, subject: subjectLabel }),
         locale
       })
     );
@@ -2081,6 +2118,18 @@ a {
     page.append(createReportFooter());
     return page;
   }
+  function createSubjectInfo(summary, subject) {
+    const info = el("dl", "subject-info");
+    for (const field of CHILD_SUBJECT_FIELDS) {
+      const item = el("div", `subject-info__item subject-info__item--${field.key}`);
+      item.append(
+        el("dt", "subject-info__label", field.label),
+        el("dd", "subject-info__value", formatSubjectField(summary, subject, field))
+      );
+      info.append(item);
+    }
+    return info;
+  }
   function createChildPage({ kpf, period, summary, locale }) {
     const page = createPage(`${CHILD.pageTitle}: ${summary.name}`, pageId(summary));
     page.classList.add("report--compact");
@@ -2090,25 +2139,15 @@ a {
         meta: headerMeta(kpf, period, locale)
       })
     );
-    const info = el("dl", "info-list");
-    for (const field of CHILD_FIELDS) {
-      info.append(
-        el("dt", "info-list__label", field.label),
-        el(
-          "dd",
-          `info-list__value${field.type === "level" ? " info-list__value--wide" : ""}`,
-          formatChildField(summary, field)
-        )
-      );
-    }
-    page.append(info);
     for (const subject of summary.subjects) {
       const section = el("section", "child-section");
       section.setAttribute("aria-label", subject.label);
+      section.append(createSubjectInfo(summary, subject));
       if (subject.showChart) {
         section.append(
           createLegend(),
           createLineChart({
+            childName: summary.name,
             subjectLabel: subject.label,
             rows: subject.rows,
             segments: subject.segments,
@@ -2117,7 +2156,6 @@ a {
           })
         );
       } else {
-        section.append(el("h3", "report__subject", subject.label));
         const message = subject.testCount === 0 ? CHILD.noTestsMessage : fillTemplate(CHILD.tooFewMessage, {
           min: CHILD.minTestPoints,
           count: subject.testCount
